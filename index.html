@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Eventalogy — Create AI Agents Championship, Dubai 2027</title>
+  <meta name="description" content="Eventalogy is a 15-node LangGraph multi-agent operating system for events with live inventory, 3D planning, human-in-the-loop approvals, and escrow workflows." />
+  <meta property="og:title" content="Eventalogy — Multi-Agent OS for Events (Dubai AI Agents 2027)" />
+  <meta property="og:description" content="Interactive multi-agent demo, 15-node LangGraph architecture, 13-prompt Agent Card &amp; Business Canvas for the Dubai Chamber of Digital Economy Championship." />
+  <meta property="og:image" content="assets/og-share-card-1200x630.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">
+        <img src="assets/logo-full-royal-gold-for-dark.png" alt="Eventalogy" />
+      </a>
+      <div class="nav-links">
+        <a href="#demo">Live AI Agent</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#safety">Safety</a>
+        <a href="#canvas">Agent Card &amp; Canvas</a>
+        <a href="https://www.canva.com/d/-WdyLWksrLpDjVK" target="_blank" rel="noopener">Pitch Deck</a>
+        <a class="btn btn-gold btn-sm" href="#demo">Try Agent →</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="top" class="hero">
+    <div class="container hero-inner">
+      <div class="pill"><span class="dot"></span> Create AI Agents Championship · Dubai 2027</div>
+      <h1>The <span class="gold-text">Multi-Agent Operating System</span> for Events.</h1>
+      <p>From one event brief to city-matched venues, verified partners, deterministic budgets, 3D stage previews, safety holds, and <strong>human-approved RFQ dispatch</strong> — built for India and engineered for Dubai &amp; global MICE.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#demo">Launch Interactive AI Agent</a>
+        <a class="btn btn-outline" href="https://www.canva.com/d/-WdyLWksrLpDjVK" target="_blank" rel="noopener">Open 14-Slide Pitch Deck</a>
+        <a class="btn btn-outline" href="https://eventalogy.com/studio/index.html" target="_blank" rel="noopener">Open 3D Event Studio</a>
+      </div>
+      <div class="metrics-strip">
+        <div class="metric-box"><div class="metric-val">15</div><div class="metric-lbl">LangGraph Agent Nodes</div></div>
+        <div class="metric-box"><div class="metric-val">31,041</div><div class="metric-lbl">Venues in Production DB</div></div>
+        <div class="metric-box"><div class="metric-val">9,257</div><div class="metric-lbl">Vendors · 238 Locations</div></div>
+        <div class="metric-box"><div class="metric-val">262 / 262</div><div class="metric-lbl">Backend Jest Tests Passing</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE LIVE AI AGENT DEMO -->
+  <section id="demo">
+    <div class="container">
+      <div class="section-kicker">Interactive Judge Sandbox · Zero Login Required</div>
+      <h2 class="section-title">Run the Eventalogy Multi-Agent Workflow Live</h2>
+      <p class="section-sub">Enter any event brief (or pick a Dubai / India scenario). Watch parallel specialist agents run, test <strong>deterministic stage invalidation</strong> by changing guest count mid-run, toggle a <strong>Safety Hold</strong>, and sign off at the <strong>Human Approval Gate</strong>.</p>
+
+      <div class="demo-shell">
+        <div class="demo-topbar">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <strong style="font-size:14px;">Eventalogy Orchestrator Workspace</strong>
+            <span id="modeBadge" class="mode-badge">Sandbox · Ready</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--muted);">Currency:</span>
+            <div class="currency-switch">
+              <button data-cur="AED" class="active">AED</button>
+              <button data-cur="INR">INR</button>
+              <button data-cur="USD">USD</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-body">
+          <!-- Left Input Controls -->
+          <div>
+            <div style="font-size:11.5px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-bright);margin-bottom:8px;">Quick Scenarios</div>
+            <div class="preset-list">
+              <button class="preset-btn" data-prompt="Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget. Need venue, AV/LED stage, catering, and photography.">
+                <strong>Dubai Corporate AI Summit (UAE)</strong>
+                350 guests · AED 220K · 18 Feb 2027
+              </button>
+              <button class="preset-btn" data-prompt="Plan a 300-guest corporate annual gala in Raipur on 20 Feb 2027 with a ₹12 lakh budget. Need venue, catering, stage/AV lighting, and photography.">
+                <strong>Raipur Corporate Gala (India)</strong>
+                300 guests · ₹12L · 20 Feb 2027
+              </button>
+              <button class="preset-btn" data-prompt="Plan a 450-guest luxury destination wedding in Jaipur on 12 Mar 2027 with a ₹30 lakh budget. Need palace venue, catering, floral decor, AV, and cinema.">
+                <strong>Jaipur Destination Wedding</strong>
+                450 guests · ₹30L · 12 Mar 2027
+              </button>
+              <button class="preset-btn" data-prompt="Plan a 900-guest live music concert in Mumbai on 25 Apr 2027 with a ₹28 lakh budget. Need arena venue, line-array sound, lighting, catering, and film crew.">
+                <strong>Mumbai Live Concert</strong>
+                900 guests · ₹28L · 25 Apr 2027
+              </button>
+            </div>
+
+            <label for="briefInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#D4D4D8;">Your Event Brief</label>
+            <textarea id="briefInput" rows="4" placeholder="Example: Plan a 250-guest executive summit in Dubai on 10 March 2027 with an AED 180K budget...">Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget. Need venue, AV/LED stage, catering, and photography.</textarea>
+
+            <label class="toggle-row">
+              <input id="safetyToggle" type="checkbox" style="width:auto;" />
+              <span><strong>Simulate Technical Safety Hold</strong> (test <code>EventCuratorOversightService</code> blocking power overload)</span>
+            </label>
+
+            <button id="runBtn" class="btn btn-gold" style="width:100%;margin-top:4px;">Run 15-Node Agent Workflow →</button>
+
+            <div class="disclosure-box">
+              <strong>Transparency Disclosure (per DCDE rules):</strong><br/>
+              Production Firestore holds <strong>31,041 venues / 9,257 vendors</strong>. This zero-login judge sandbox runs over a curated multi-city sample so judges never hit auth walls or cold starts. If <code>OPENROUTER_API_KEY</code> or <code>GEMINI_API_KEY</code> is set on Vercel, summaries run live LLM calls; otherwise it clearly badges <em>Deterministic Sandbox</em>. Escrow/Razorpay operates in test mode.
+            </div>
+          </div>
+
+          <!-- Right Execution Output -->
+          <div id="outputArea">
+            <div class="result-panel" style="min-height:360px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:var(--muted);">
+              <img src="assets/icon-royal-gold.png" alt="Eventalogy" style="width:64px;height:64px;margin-bottom:14px;opacity:0.9;" />
+              <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;">Ready to orchestrate your event brief</div>
+              <div style="font-size:13.5px;max-width:420px;">Pick a Dubai or India preset on the left (or type your own) and click <strong>Run 15-Node Agent Workflow</strong> to inspect parallel fan-out, engineering checks, and the live human approval gate.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM & VALUE -->
+  <section id="problem">
+    <div class="container">
+      <div class="section-kicker">Real Value &amp; Problem Validation · 20% Jury Weight</div>
+      <h2 class="section-title">Why Event Planning Needs an Agent, Not Another Chat Window</h2>
+      <p class="section-sub">Weddings, corporate summits, and live concerts break across fragmented chats, stale quotes, on-site layout surprises, and unverified cash advances.</p>
+      <div class="grid-2" style="align-items:center;">
+        <img src="assets/02-old-way-vs-eventalogy.png" alt="Old Way vs Eventalogy" class="preview-img" />
+        <img src="assets/01-eventalogy-promise-trust-card.png" alt="The Eventalogy Promise" class="preview-img" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="container">
+      <div class="section-kicker">Technical Execution &amp; Reliability · 20% Jury Weight</div>
+      <h2 class="section-title">15-Node LangGraph Hub-and-Spoke Architecture</h2>
+      <p class="section-sub">True agentic execution: durable checkpointing, parallel tool fan-out, automatic downstream invalidation when requirements change, and multi-provider LLM fallback.</p>
+      <div class="grid-3">
+        <div class="card card-gold">
+          <h3>Hub &amp; Deterministic Re-Planning</h3>
+          <p><code>orchestrator_agent</code> routes every step. Changing guest count, city, or budget automatically invalidates <code>specialist_search → budget → approval</code> and re-runs only affected nodes.</p>
+        </div>
+        <div class="card">
+          <h3>Parallel <code>Send[]</code> Fan-Out</h3>
+          <p><code>venue_agent</code>, <code>vendor_agent</code>, and <code>service_agent</code> query live Firestore inventory concurrently before converging on availability and deterministic budget math.</p>
+        </div>
+        <div class="card">
+          <h3>Durable State &amp; LLM Redundancy</h3>
+          <p><code>FirestoreCheckpointer</code> persists every run so human approvals can resume hours later. OpenRouter (<code>gpt-4o-mini</code>) auto-falls back to <strong>Google Gemini</strong> on <code>429</code>/<code>5xx</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Engineering &amp; 3D Studio</h3>
+          <p><code>space_planner_agent</code>, <code>engineering_verification_agent</code>, and Python/OpenCV blueprint extractor check power draw, exits, rigging, and layout before booking.</p>
+        </div>
+        <div class="card">
+          <h3>Open MCP Server (<code>/mcp</code>)</h3>
+          <p>External AI assistants plug directly into Eventalogy planning tools using scoped <code>evt_mcp_...</code> header-only API keys over Streamable HTTP &amp; SSE.</p>
+        </div>
+        <div class="card">
+          <h3>Verified Test Coverage</h3>
+          <p><strong>20 / 20 backend Jest suites (262 / 262 tests)</strong> passing across RFQ dispatch, availability, settlements, Razorpay escrow, auth rejection, and security regressions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY & OVERSIGHT -->
+  <section id="safety">
+    <div class="container">
+      <div class="section-kicker">Trust, Safety &amp; Human Oversight · 15% Jury Weight</div>
+      <h2 class="section-title">AI Proposes. Rules Verify. Humans Approve.</h2>
+      <div class="grid-4">
+        <div class="card card-gold">
+          <h3>True <code>interrupt()</code> Gate</h3>
+          <p><code>approval_agent</code> genuinely suspends LangGraph execution in Firestore until explicit human sign-off on <code>POST /api/agent/approve</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Curator Safety Hold</h3>
+          <p><code>EventCuratorOversightService</code> automatically blocks approval and routes to <code>technical_review_agent</code> when safety conflicts arise.</p>
+        </div>
+        <div class="card">
+          <h3>Zero-Trust Auth &amp; IDOR</h3>
+          <p>Strict Firebase Auth, role claims (<code>client</code>, <code>vendor</code>, <code>admin</code>), separated Partner app, and ownership checks on every RFQ/settlement route.</p>
+        </div>
+        <div class="card">
+          <h3>Fail-Closed &amp; Audited</h3>
+          <p>Invalid RazorpayX/Meta webhooks reject with <code>400</code>; rate &amp; body limits enforced; immutable <code>audit_logs</code> and analytics consent banner.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETITIVE MATRIX & UNIT ECONOMICS -->
+  <section id="business">
+    <div class="container">
+      <div class="section-kicker">Innovation (15%) · Business Viability &amp; Scalability (20%)</div>
+      <h2 class="section-title">Competitive Edge &amp; Unit Economics</h2>
+      <div class="card comp-table-wrap" style="margin-bottom:24px;">
+        <table class="comp-table">
+          <thead>
+            <tr><th>Capability</th><th>Listing Directories</th><th>Generic AI Chatbots</th><th>Legacy Enterprise</th><th>Eventalogy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Live venue &amp; vendor inventory</td><td class="tag-ok">Yes</td><td class="tag-no">No</td><td>Partial</td><td class="tag-ok">Yes (40K+ indexed)</td></tr>
+            <tr><td>Multi-agent dependency re-planning</td><td class="tag-no">No</td><td class="tag-no">No</td><td class="tag-no">No</td><td class="tag-ok">Yes (LangGraph)</td></tr>
+            <tr><td>3D Studio + engineering checks</td><td class="tag-no">No</td><td class="tag-no">No</td><td class="tag-no">No</td><td class="tag-ok">Yes (Web Studio)</td></tr>
+            <tr><td>Real <code>interrupt()</code> approval + Escrow</td><td class="tag-no">No</td><td class="tag-no">No</td><td>Partial</td><td class="tag-ok">Yes</td></tr>
+            <tr><td>Open MCP Server (<code>/mcp</code>)</td><td class="tag-no">No</td><td class="tag-no">Varies</td><td class="tag-no">No</td><td class="tag-ok">Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid-3">
+        <div class="card card-gold">
+          <h3>~$0.015 – $0.15 / Task</h3>
+          <p>Blended estimated cost per completed event plan (<code>gpt-4o-mini</code> ~$0.006–$0.012 + Gemini fallback when needed + Cloud Run/Firestore). Deterministic math eliminates wasted tokens.</p>
+        </div>
+        <div class="card">
+          <h3>Three Revenue Engines</h3>
+          <p>Booking/escrow commission · Pro Studio &amp; Enterprise SaaS · Optional Partner Growth tier. <em>(Pilot/model pricing — no revenue claimed today.)</em></p>
+        </div>
+        <div class="card">
+          <h3>India → Dubai / UAE Corridor</h3>
+          <p>Months 1–3: India pilots &amp; sub-30s latency. Months 4–6: Dubai destination weddings &amp; MICE (AED/VAT). Months 7–12: Arabic/Hindi intake &amp; enterprise seats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENT CARD & BUSINESS CANVAS -->
+  <section id="canvas">
+    <div class="container">
+      <div class="section-kicker">Official Planning Tools (PDF pp. 32–34)</div>
+      <h2 class="section-title">13-Prompt Agent Card &amp; 12-Section Business Canvas</h2>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="agent-card">Agent Card (13 Prompts)</button>
+        <button class="tab-btn" data-tab="biz-canvas">Business Canvas (12 Sections)</button>
+        <button class="tab-btn" data-tab="limits">Built vs. Planned &amp; Limitations</button>
+      </div>
+
+      <div id="agent-card" class="tab-pane active">
+        <div class="grid-2" id="agentCardGrid"></div>
+      </div>
+      <div id="biz-canvas" class="tab-pane">
+        <div class="grid-2" id="bizCanvasGrid"></div>
+      </div>
+      <div id="limits" class="tab-pane">
+        <div class="grid-2">
+          <div class="card card-gold">
+            <h3>Built &amp; Working Today</h3>
+            <p>• 15-node LangGraph multi-agent runtime &amp; <code>FirestoreCheckpointer</code><br/>
+               • Real <code>interrupt()</code> human approval gate &amp; curator safety hold<br/>
+               • 31,041 venues / 9,257 vendors / 238 locations in live Firestore DB<br/>
+               • Production website, 3D Web Studio &amp; separated Partner Portal<br/>
+               • Open MCP Server (<code>/mcp</code>) with scoped API keys<br/>
+               • 20/20 passing backend Jest suites (262/262 tests)<br/>
+               • Official Brand Kit &amp; 14-slide Dubai Pitch Deck</p>
+          </div>
+          <div class="card">
+            <h3>Planned &amp; Known Limitations (Honest Disclosure)</h3>
+            <p>• <strong>Sandbox notice:</strong> This standalone judge site uses curated sample inventory; production DB holds 40K+ listings.<br/>
+               • <strong>Payments:</strong> Razorpay checkout &amp; RazorpayX payouts operate in <strong>test/escrow-boundary mode</strong> for judging.<br/>
+               • <strong>Latency:</strong> Live Cloud Run full planner runs take ~80–120s in QA; sub-30s streaming optimization is next.<br/>
+               • <strong>Catalog hygiene:</strong> Minor duplicate category names scheduled for cleanup.<br/>
+               • <strong>UAE rollout:</strong> AED/VAT localization, Arabic intake &amp; licensed UAE PSP planned post-pilot.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div style="margin-bottom:12px;">
+        <a href="https://eventalogy.com" target="_blank" rel="noopener">eventalogy.com</a> ·
+        <a href="https://eventalogy.com/studio/index.html" target="_blank" rel="noopener">3D Studio</a> ·
+        <a href="https://eventalogy-brand-kit.vercel.app" target="_blank" rel="noopener">Brand Kit</a> ·
+        <a href="https://www.canva.com/d/-WdyLWksrLpDjVK" target="_blank" rel="noopener">14-Slide Pitch Deck</a>
+      </div>
+      <div><strong>Eventalogy International Pvt Ltd</strong> · CIN: U56210CT2026PTC021046 · Create AI Agents Championship, Dubai 2027</div>
+    </div>
+  </footer>
+
+  <script src="data/catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
