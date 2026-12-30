@@ -747,12 +747,13 @@ document.querySelectorAll('.faq-q').forEach((btn) => {
   });
 });
 
-// Lightweight Past-Work Scope Modal (exact eventalogy.com feel)
+// Lightweight Past-Work Carousel + Scope Modal (exact eventalogy.com feel, all 6 real events)
 const PAST_EVENTS = [
   {
     title: 'Chhattisgarh Cricket Premier League (CCPL) & CSCS',
     detail: 'Operations, gating, and infrastructure management across large-scale cricket league matchdays.',
-    tags: ['Sports league', 'Gating', 'Infrastructure'],
+    tags: ['Sports league', 'Gating'],
+    modalTags: ['Sports league', 'Gating', 'Infrastructure'],
     image: 'assets/past-work/ccpl-cscs.jpg',
     samplePrompt: 'Plan a 1,500-guest stadium sports league matchday in Raipur on 22 Mar 2027 with a ₹25 lakh budget. Need arena setup, AV/LED, hospitality, and coverage.',
   },
@@ -760,23 +761,133 @@ const PAST_EVENTS = [
     title: 'Raipur Comedy Festival',
     detail: 'Central India\'s biggest comedy festival — on-ground operations and live-show production support.',
     tags: ['Live comedy', 'Production'],
+    modalTags: ['Live comedy', 'Production'],
     image: 'assets/past-work/raipur-comedy-festival.jpg',
     samplePrompt: 'Plan a 900-guest live comedy & music festival in Raipur on 18 Apr 2027 with a ₹18 lakh budget. Need venue, stage/AV lighting, catering, and film crew.',
+  },
+  {
+    title: 'E-Summit NIT Raipur & CG Startup Summit 2025',
+    detail: 'Campus and startup summits handled from stage planning to delegate experience.',
+    tags: ['Campus', 'Summit'],
+    modalTags: ['Campus', 'Summit', 'Delegate experience'],
+    image: 'assets/past-work/e-summit.jpg',
+    samplePrompt: 'Plan a 600-guest university entrepreneurship summit in Raipur on 15 Mar 2027 with a ₹12 lakh budget. Need auditorium, AV/LED, catering, and photography.',
+  },
+  {
+    title: 'ISIE Formula Imperial & Indian Karting Race 2025',
+    detail: 'Ground operations for motorsport events, from gating to participant movement.',
+    tags: ['Motorsport', 'Operations'],
+    modalTags: ['Motorsport', 'Operations', 'Crowd flow'],
+    image: 'assets/past-work/formula-imperial.jpg',
+    samplePrompt: 'Plan a 1,000-guest outdoor motorsport competition in Mumbai on 10 May 2027 with a ₹28 lakh budget. Need open venue, sound, staging, catering, and film crew.',
   },
   {
     title: 'AI Impact Summit 2026 & AIIMS Raipur programmes',
     detail: 'Institutional programme operations and production execution for flagship summits.',
     tags: ['Institutional', 'AI Summit'],
+    modalTags: ['Institutional', 'AI Summit'],
     image: 'assets/past-work/ai-impact-summit.jpg',
     samplePrompt: 'Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget. Need venue, AV/LED stage, catering, and photography.',
   },
+  {
+    title: 'Weddings, sangeets & private celebrations',
+    detail: 'Entrance decor, stage and mandap setups, hospitality flow, and on-day coordination.',
+    tags: ['Weddings', 'Decor'],
+    modalTags: ['Weddings', 'Decor', 'Coordination'],
+    image: 'assets/past-work/wedding-setup.jpg',
+    samplePrompt: 'Plan a 450-guest destination wedding in Jaipur on 12 Mar 2027 with a ₹30 lakh budget. Need courtyard venue, catering, floral decor, AV, and film.',
+  },
 ];
 
+const expTrack = document.getElementById('expTrack');
+const expDots = document.getElementById('expDots');
+const expPrev = document.getElementById('expPrev');
+const expNext = document.getElementById('expNext');
 const eventModal = document.getElementById('eventModal');
+
+expTrack.innerHTML = PAST_EVENTS.map((ev, idx) => `
+  <button type="button" class="work-card" data-event-idx="${idx}">
+    <div class="work-img-wrap">
+      <img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" loading="lazy" />
+      <div class="work-img-fade"></div>
+      <span class="work-num">${String(idx + 1).padStart(2, '0')}</span>
+    </div>
+    <div class="work-card-body">
+      <h3>${escapeHtml(ev.title)}</h3>
+      <p>${escapeHtml(ev.detail)}</p>
+      <div class="work-foot">
+        <div class="work-tags">${ev.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
+        <span class="work-scope-hint">View scope ↗</span>
+      </div>
+    </div>
+  </button>
+`).join('');
+
+function getExpStepPx() {
+  const firstCard = expTrack.querySelector('.work-card');
+  return firstCard ? firstCard.getBoundingClientRect().width + 22 : 380;
+}
+
+function getExpPageCount() {
+  const maxScroll = Math.max(0, expTrack.scrollWidth - expTrack.clientWidth);
+  if (maxScroll <= 10) return 1;
+  return Math.max(2, Math.min(PAST_EVENTS.length, Math.round(maxScroll / getExpStepPx()) + 1));
+}
+
+function renderExpDots() {
+  const pages = getExpPageCount();
+  const maxScroll = Math.max(1, expTrack.scrollWidth - expTrack.clientWidth);
+  const current = Math.min(pages - 1, Math.round((expTrack.scrollLeft / maxScroll) * (pages - 1)));
+  expDots.innerHTML = Array.from({ length: pages }, (_, i) => `
+    <button type="button" class="carousel-dot ${i === current ? 'active' : ''}" data-dot="${i}" role="tab" aria-selected="${i === current}" aria-label="Show slide ${i + 1}"></button>
+  `).join('');
+  expDots.querySelectorAll('.carousel-dot').forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const idx = Number(dot.dataset.dot);
+      const target = pages > 1 ? (maxScroll * idx) / (pages - 1) : 0;
+      expTrack.scrollTo({ left: target, behavior: 'smooth' });
+    });
+  });
+}
+
+function scrollExpBy(dir) {
+  const maxScroll = Math.max(0, expTrack.scrollWidth - expTrack.clientWidth);
+  const step = getExpStepPx();
+  if (dir > 0 && expTrack.scrollLeft >= maxScroll - 8) {
+    expTrack.scrollTo({ left: 0, behavior: 'smooth' });
+  } else if (dir < 0 && expTrack.scrollLeft <= 8) {
+    expTrack.scrollTo({ left: maxScroll, behavior: 'smooth' });
+  } else {
+    expTrack.scrollTo({ left: expTrack.scrollLeft + dir * step, behavior: 'smooth' });
+  }
+}
+
+expPrev.addEventListener('click', () => scrollExpBy(-1));
+expNext.addEventListener('click', () => scrollExpBy(1));
+let dotRaf = 0;
+expTrack.addEventListener('scroll', () => {
+  cancelAnimationFrame(dotRaf);
+  dotRaf = requestAnimationFrame(renderExpDots);
+}, { passive: true });
+window.addEventListener('resize', renderExpDots, { passive: true });
+renderExpDots();
+
+let expPaused = false;
+expTrack.addEventListener('mouseenter', () => { expPaused = true; });
+expTrack.addEventListener('mouseleave', () => { expPaused = false; });
+expTrack.addEventListener('focusin', () => { expPaused = true; });
+expTrack.addEventListener('focusout', () => { expPaused = false; });
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  setInterval(() => {
+    if (expPaused || document.hidden || eventModal.classList.contains('open')) return;
+    scrollExpBy(1);
+  }, 5200);
+}
+
 function closeEventModal() {
   eventModal.classList.remove('open');
 }
-document.querySelectorAll('.work-card[data-event-idx]').forEach((card) => {
+expTrack.querySelectorAll('.work-card[data-event-idx]').forEach((card) => {
   card.addEventListener('click', () => {
     const ev = PAST_EVENTS[Number(card.dataset.eventIdx)];
     if (!ev) return;
@@ -784,7 +895,7 @@ document.querySelectorAll('.work-card[data-event-idx]').forEach((card) => {
     document.getElementById('eventModalImg').alt = ev.title;
     document.getElementById('eventModalTitle').textContent = ev.title;
     document.getElementById('eventModalDetail').textContent = ev.detail;
-    document.getElementById('eventModalTags').innerHTML = ev.tags.map((t) => `<span style="background:rgba(20,21,24,0.82);border-color:rgba(212,175,55,0.45);color:#FDE68A;">${escapeHtml(t)}</span>`).join('');
+    document.getElementById('eventModalTags').innerHTML = ev.modalTags.map((t) => `<span style="background:rgba(20,21,24,0.82);border-color:rgba(212,175,55,0.45);color:#FDE68A;">${escapeHtml(t)}</span>`).join('');
     document.getElementById('eventModalCta').onclick = () => {
       closeEventModal();
       document.getElementById('briefInput').value = ev.samplePrompt;

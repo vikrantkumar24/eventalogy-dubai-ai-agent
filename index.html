@@ -373,55 +373,18 @@
             <h2 class="h2">Real events, <span class="gradient-text-gold">real ground experience.</span></h2>
             <p class="lead">Events our team has helped run on the ground across India before building Eventalogy AI.</p>
           </div>
-          <span style="border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;">Raipur base · India &amp; Dubai corridor</span>
+          <div class="carousel-controls">
+            <span class="carousel-badge">Raipur base · India &amp; Dubai corridor</span>
+            <div class="carousel-nav" aria-label="Experience carousel controls">
+              <button id="expPrev" type="button" class="carousel-btn" aria-label="Previous events">←</button>
+              <button id="expNext" type="button" class="carousel-btn" aria-label="Next events">→</button>
+            </div>
+          </div>
         </div>
 
-        <div class="grid-3" style="margin-top:34px;">
-          <button type="button" class="work-card reveal" data-event-idx="0">
-            <div class="work-img-wrap">
-              <img src="assets/past-work/ccpl-cscs.jpg" alt="Chhattisgarh Cricket Premier League matchday operations" loading="lazy" />
-              <div class="work-img-fade"></div>
-              <span class="work-num">01</span>
-            </div>
-            <div class="work-card-body">
-              <h3>Chhattisgarh Cricket Premier League (CCPL) &amp; CSCS</h3>
-              <p>Operations, gating, and infrastructure management across matchdays.</p>
-              <div class="work-foot">
-                <div class="work-tags"><span>Sports league</span><span>Gating</span></div>
-                <span class="work-scope-hint">View scope ↗</span>
-              </div>
-            </div>
-          </button>
-          <button type="button" class="work-card reveal" data-event-idx="1" style="transition-delay:60ms;">
-            <div class="work-img-wrap">
-              <img src="assets/past-work/raipur-comedy-festival.jpg" alt="Raipur Comedy Festival production support" loading="lazy" />
-              <div class="work-img-fade"></div>
-              <span class="work-num">02</span>
-            </div>
-            <div class="work-card-body">
-              <h3>Raipur Comedy Festival</h3>
-              <p>On-ground operations and live-show production support.</p>
-              <div class="work-foot">
-                <div class="work-tags"><span>Live comedy</span><span>Production</span></div>
-                <span class="work-scope-hint">View scope ↗</span>
-              </div>
-            </div>
-          </button>
-          <button type="button" class="work-card reveal" data-event-idx="2" style="transition-delay:120ms;">
-            <div class="work-img-wrap">
-              <img src="assets/past-work/ai-impact-summit.jpg" alt="AI Impact Summit 2026 institutional programme" loading="lazy" />
-              <div class="work-img-fade"></div>
-              <span class="work-num">03</span>
-            </div>
-            <div class="work-card-body">
-              <h3>AI Impact Summit 2026 &amp; AIIMS Raipur programmes</h3>
-              <p>Institutional programme operations and execution support.</p>
-              <div class="work-foot">
-                <div class="work-tags"><span>Institutional</span><span>AI Summit</span></div>
-                <span class="work-scope-hint">View scope ↗</span>
-              </div>
-            </div>
-          </button>
+        <div class="carousel-outer reveal">
+          <div id="expTrack" class="exp-carousel" tabindex="0" aria-label="Past events carousel"></div>
+          <div id="expDots" class="carousel-dots" role="tablist" aria-label="Carousel pages"></div>
         </div>
       </div>
     </section>

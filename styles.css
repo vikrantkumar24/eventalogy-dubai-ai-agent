@@ -627,6 +627,45 @@ textarea:focus, select:focus, input[type="number"]:focus {
   border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06);
 }
 
+/* Experience Carousel (6 real Eventalogy events with snap scroll, arrows & dots) */
+.carousel-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.carousel-badge {
+  border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06);
+  padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+.carousel-nav { display: inline-flex; gap: 8px; }
+.carousel-btn {
+  width: 40px; height: 40px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07);
+  color: #FFFFFF; font-size: 16px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+.carousel-btn:hover {
+  border-color: var(--accent-bright); color: var(--accent-bright);
+  background: rgba(212,175,55,0.14); transform: translateY(-1px);
+}
+.carousel-outer { margin-top: 34px; position: relative; }
+.exp-carousel {
+  display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-behavior: smooth; padding: 6px 2px 12px;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+.exp-carousel::-webkit-scrollbar { display: none; }
+.exp-carousel .work-card {
+  flex: 0 0 calc((100% - 44px) / 3);
+  scroll-snap-align: start;
+}
+.carousel-dots {
+  display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;
+}
+.carousel-dot {
+  width: 8px; height: 8px; border-radius: 999px; border: none; padding: 0;
+  cursor: pointer; background: rgba(255,255,255,0.24);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease;
+}
+.carousel-dot.active { width: 28px; background: var(--accent-bright); }
+
 /* Past Work Dark Band (mirrors eventalogy.com card-lift, image zoom & scope modal) */
 .work-card {
   display: flex; flex-direction: column; overflow: hidden; text-align: left;
@@ -797,6 +836,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   .demo-input { border-right: none; border-bottom: 1px solid var(--border); }
   .stats-strip, .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3, .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .exp-carousel .work-card { flex: 0 0 calc((100% - 22px) / 2); }
 }
 @media (max-width: 760px) {
   .nav-links, .nav-actions { display: none; }
@@ -809,6 +849,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   .cta-card { padding: 28px 22px; }
   .demo-input, .demo-output { padding: 18px; }
   .container { padding: 0 18px; }
+  .exp-carousel .work-card { flex: 0 0 88%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
