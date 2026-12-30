@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Eventalogy — Public 3D Event Preview</title>
+  <meta name="description" content="Shareable read-only 3D event layout preview with Walkthrough, Experience Zones, and Event-Day Simulation." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0E0F12;
+      --panel: #16181D;
+      --border: rgba(255,255,255,0.12);
+      --gold: #D4AF37;
+      --gold-soft: #FDE68A;
+      --emerald: #34D399;
+      --text: #FAF8F5;
+      --muted: #A1A1AA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column; overflow-x: hidden;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 12px 22px; background: rgba(20,21,24,0.92); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 30px; filter: brightness(0) invert(1); display: block; }
+    .readonly-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: rgba(212,175,55,0.16);
+      border: 1px solid rgba(212,175,55,0.45); color: var(--gold-soft);
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: #FFFFFF;
+      font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .btn:hover { border-color: var(--gold); background: rgba(212,175,55,0.16); }
+    .btn-gold { background: linear-gradient(135deg, #996515, #C59B27); border-color: transparent; color: #FFFFFF; }
+    .layout {
+      flex: 1; display: grid; grid-template-columns: 1fr 310px; gap: 0; min-height: calc(100vh - 58px);
+    }
+    .stage-wrap {
+      position: relative; background: #0A0B0E; overflow: hidden; min-height: 480px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .hud-top {
+      position: absolute; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .hud-card {
+      pointer-events: auto;
+      background: rgba(20,21,24,0.82); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 15px;
+    }
+    .hud-title { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 800; }
+    .hud-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hud-bottom {
+      position: absolute; bottom: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    }
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(20,21,24,0.88);
+      color: #E4E4E7; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      backdrop-filter: blur(8px); transition: all 0.2s ease;
+    }
+    .toggle-pill.active {
+      background: #D4AF37; border-color: #D4AF37; color: #141518;
+    }
+    .sidebar {
+      background: var(--panel); border-left: 1px solid var(--border); padding: 20px;
+      display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+    }
+    .side-kicker {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+    }
+    .side-box {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px;
+    }
+    .zone-row {
+      display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .zone-row:last-child { border-bottom: none; }
+    .zone-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+    .lock-banner {
+      padding: 11px 13px; border-radius: 14px; font-size: 12px; line-height: 1.45;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #FDE68A;
+    }
+    .phase-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .phase-btn {
+      padding: 7px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: #D4D4D8; font-family: inherit;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .phase-btn.active { background: #FFFFFF; color: #141518; border-color: #FFFFFF; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .stage-wrap { min-height: 410px; }
+      .sidebar { border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="./"><img src="assets/eventalogy-logo.png" alt="Eventalogy" /></a>
+      <span class="readonly-pill">🔒 Public 3D Preview · View Only</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="copyLinkBtn" class="btn btn-gold" type="button">Copy Share Link</button>
+      <a class="btn" href="./#demo">← Back to Planner</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="stage-wrap">
+      <canvas id="sceneCanvas" aria-label="Interactive 3D event layout preview"></canvas>
+      <div class="hud-top">
+        <div class="hud-card">
+          <div id="previewTitle" class="hud-title">Dubai Corporate AI Summit</div>
+          <div id="previewMeta" class="hud-sub">Dubai · 350 guests · Marina Horizon Courtyard</div>
+        </div>
+        <div class="hud-card" style="font-size:11.5px;color:#CBD5E1;">
+          Drag to orbit · Scroll / buttons to toggle views
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <button id="togWalkthrough" class="toggle-pill" type="button">🚶 Walkthrough</button>
+        <button id="togZones" class="toggle-pill active" type="button">◈ Experience Zones</button>
+        <button id="togSim" class="toggle-pill" type="button">✨ Event-Day Simulation</button>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="lock-banner">
+        <strong>Not Exportable (Protected):</strong><br />
+        2D drawings and 3D layouts cannot be downloaded. Share this public preview link with hosts or stakeholders instead.
+      </div>
+
+      <div class="side-box">
+        <div class="side-kicker">Event-Day Time / Ambience</div>
+        <div class="phase-group">
+          <button class="phase-btn" data-phase="day" type="button">Day Setup</button>
+          <button class="phase-btn" data-phase="sunset" type="button">Sunset</button>
+          <button class="phase-btn active" data-phase="night" type="button">Live Show</button>
+        </div>
+        <p id="phaseNote" style="font-size:12px;color:var(--muted);margin:10px 0 0;">Live stage lighting, ambient crowd movement &amp; acoustic coverage rings active.</p>
+      </div>
+
+      <div class="side-box">
+        <div class="side-kicker" style="margin-bottom:8px;">Layout Zones</div>
+        <div id="zoneList"></div>
+      </div>
+
+      <div class="side-box">
+        <div class="side-kicker" style="margin-bottom:6px;">Shareable Link</div>
+        <div id="shareUrlBox" style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#CBD5E1;word-break:break-all;"></div>
+      </div>
+
+      <p style="font-size:11px;color:var(--muted);margin:0;">
+        <strong>Sandbox notice:</strong> Interactive 3D preview demo representing Eventalogy's shareable web preview flow. Full WebGL 3D Studio is live at <a href="https://eventalogy.com/studio/3d" target="_blank" rel="noopener" style="color:var(--gold-soft);">eventalogy.com/studio/3d</a>.
+      </p>
+    </aside>
+  </main>
+
+  <script>
+    const qs = new URLSearchParams(window.location.search);
+    const meta = {
+      title: qs.get('title') || 'Dubai Corporate AI Summit',
+      city: qs.get('city') || 'Dubai',
+      guests: Math.max(20, Math.min(5000, Number(qs.get('guests')) || 350)),
+      venue: qs.get('venue') || 'Marina Horizon Courtyard',
+      type: qs.get('type') || 'Corporate Summit / Gala',
+      status: qs.get('status') || 'Concept Ready',
+    };
+    const rawZones = qs.get('zones');
+    let zones = [
+      { id: 'stage', label: 'Main Stage & LED', x: 0, y: -3.5, w: 6.4, d: 2.3, h: 1.1, color: '#D4AF37', cap: 'Keynote & AV' },
+      { id: 'seating', label: 'Guest Seating', x: 0, y: 0.3, w: 6.6, d: 3.8, h: 0.35, color: '#94A3B8', cap: `${meta.guests} pax` },
+      { id: 'vip', label: 'VIP Lounge', x: -5.7, y: 0.3, w: 3.1, d: 3.2, h: 0.6, color: '#A78BFA', cap: '40 seats' },
+      { id: 'catering', label: 'Dining & Buffet', x: 5.7, y: 0.3, w: 3.4, d: 3.2, h: 0.65, color: '#34D399', cap: 'Hospitality' },
+      { id: 'av', label: 'FOH Sound', x: 1.2, y: 3.85, w: 3.5, d: 1.9, h: 0.85, color: '#60A5FA', cap: 'Control desk' },
+      { id: 'entry', label: 'Entry Gate', x: -4.4, y: 3.85, w: 3.5, d: 1.9, h: 1.4, color: '#F59E0B', cap: 'Check-in' },
+    ];
+    if (rawZones) {
+      try {
+        const parsed = JSON.parse(rawZones);
+        if (Array.isArray(parsed) && parsed.length) {
+          zones = parsed.slice(0, 8).map((z) => ({
+            id: String(z.id || 'z'),
+            label: String(z.label || 'Zone'),
+            x: Number(z.x) || 0,
+            y: Number(z.y) || 0,
+            w: Math.max(1, Math.min(9, Number(z.w) || 2.5)),
+            d: Math.max(1, Math.min(6, Number(z.d) || 2)),
+            h: Math.max(0.3, Math.min(2, Number(z.h) || 0.7)),
+            color: /^#[0-9a-fA-F]{6}$/.test(z.color || '') ? z.color : '#D4AF37',
+            cap: String(z.cap || ''),
+          }));
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('previewTitle').textContent = meta.title;
+    document.getElementById('previewMeta').textContent = `${meta.city} · ${meta.guests.toLocaleString('en-US')} guests · ${meta.venue} · ${meta.status}`;
+    document.getElementById('shareUrlBox').textContent = window.location.href;
+    document.getElementById('zoneList').innerHTML = zones.map((z) => `
+      <div class="zone-row">
+        <span><span class="zone-dot" style="background:${z.color};"></span>${z.label.replace(/[<>&]/g,'')}</span>
+        <span style="color:var(--muted);font-size:11.5px;">${z.cap.replace(/[<>&]/g,'')}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async (e) => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        e.currentTarget.textContent = '✓ Link Copied!';
+      } catch (_) {
+        e.currentTarget.textContent = 'Copy from Address Bar';
+      }
+      setTimeout(() => { e.target.textContent = 'Copy Share Link'; }, 2200);
+    });
+
+    // Interactive 3D Isometric Walkthrough Canvas
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+    let yaw = 0.62, pitch = 0.56, zoom = 1, walkthrough = false, showZones = true, simActive = false, phase = 'night';
+    let dragging = false, lastX = 0, lastY = 0, t = 0;
+
+    // Seed ambient crowd particles (deterministic count capped for smooth 60fps)
+    const crowd = Array.from({ length: Math.min(85, Math.max(24, Math.round(meta.guests / 8))) }, (_, i) => ({
+      x: ((i * 37) % 100) / 100 * 11 - 5.5,
+      y: ((i * 53) % 100) / 100 * 7 - 2.0,
+      phase: i * 0.7,
+    }));
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.round(rect.width * dpr));
+      canvas.height = Math.max(360, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lastX) * 0.008;
+      pitch = Math.max(0.24, Math.min(1.08, pitch + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    const btnWalk = document.getElementById('togWalkthrough');
+    const btnZones = document.getElementById('togZones');
+    const btnSim = document.getElementById('togSim');
+    btnWalk.addEventListener('click', () => { walkthrough = !walkthrough; btnWalk.classList.toggle('active', walkthrough); });
+    btnZones.addEventListener('click', () => { showZones = !showZones; btnZones.classList.toggle('active', showZones); });
+    btnSim.addEventListener('click', () => { simActive = !simActive; btnSim.classList.toggle('active', simActive); });
+
+    const phaseNotes = {
+      day: 'Daytime load-in & setup view showing vendor zones and clear egress paths.',
+      sunset: 'Golden-hour lighting check for outdoor & waterfront terrace ambience.',
+      night: 'Live stage lighting, ambient crowd movement & acoustic coverage rings active.',
+    };
+    document.querySelectorAll('.phase-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.phase-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        phase = b.dataset.phase;
+        document.getElementById('phaseNote').textContent = phaseNotes[phase];
+      });
+    });
+
+    function project(x, y, z, w, h, curYaw, curPitch) {
+      const cy = Math.cos(curYaw), sy = Math.sin(curYaw);
+      const rx = x * cy - y * sy;
+      const ry = x * sy + y * cy;
+      const scale = Math.min(w, h) * 0.056 * zoom;
+      return {
+        sx: w / 2 + rx * scale,
+        sy: h / 2 + (ry * Math.sin(curPitch) - z * Math.cos(curPitch)) * scale + 28,
+        depth: ry,
+      };
+    }
+
+    function drawBox(z, w, h, cy, cp) {
+      const hx = z.w / 2, hy = z.d / 2;
+      const pts = [
+        project(z.x - hx, z.y - hy, 0, w, h, cy, cp),
+        project(z.x + hx, z.y - hy, 0, w, h, cy, cp),
+        project(z.x + hx, z.y + hy, 0, w, h, cy, cp),
+        project(z.x - hx, z.y + hy, 0, w, h, cy, cp),
+        project(z.x - hx, z.y - hy, z.h, w, h, cy, cp),
+        project(z.x + hx, z.y - hy, z.h, w, h, cy, cp),
+        project(z.x + hx, z.y + hy, z.h, w, h, cy, cp),
+        project(z.x - hx, z.y + hy, z.h, w, h, cy, cp),
+      ];
+      const topFill = showZones ? z.color : '#6B7280';
+      ctx.globalAlpha = showZones ? 0.88 : 0.72;
+      ctx.fillStyle = topFill;
+      ctx.beginPath(); ctx.moveTo(pts[4].sx, pts[4].sy); ctx.lineTo(pts[5].sx, pts[5].sy); ctx.lineTo(pts[6].sx, pts[6].sy); ctx.lineTo(pts[7].sx, pts[7].sy); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 1; ctx.stroke();
+
+      // Draw side faces subtly darker
+      [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(([a,b,c,d]) => {
+        ctx.fillStyle = '#18181B'; ctx.globalAlpha = 0.45;
+        ctx.beginPath(); ctx.moveTo(pts[a].sx, pts[a].sy); ctx.lineTo(pts[b].sx, pts[b].sy); ctx.lineTo(pts[c].sx, pts[c].sy); ctx.lineTo(pts[d].sx, pts[d].sy); ctx.closePath(); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if (showZones) {
+        const lbl = project(z.x, z.y, z.h + 0.35, w, h, cy, cp);
+        ctx.font = '700 11px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(z.label, lbl.sx, lbl.sy);
+      }
+    }
+
+    function frame() {
+      t += 0.016;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const grad = ctx.createRadialGradient(w / 2, h * 0.32, 20, w / 2, h / 2, Math.max(w, h) * 0.78);
+      if (phase === 'day') { grad.addColorStop(0, '#E7E2D5'); grad.addColorStop(1, '#B8C2CC'); }
+      else if (phase === 'sunset') { grad.addColorStop(0, '#6B4226'); grad.addColorStop(0.55, '#2A1D24'); grad.addColorStop(1, '#111216'); }
+      else { grad.addColorStop(0, simActive ? '#261D0C' : '#181A22'); grad.addColorStop(1, '#08090C'); }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const curYaw = walkthrough ? 0.55 + Math.sin(t * 0.45) * 0.75 : yaw;
+      const curPitch = walkthrough ? 0.36 + Math.sin(t * 0.3) * 0.08 : pitch;
+      zoom = walkthrough ? 1.18 : 1;
+
+      // Venue floor slab
+      const floor = [project(-8,-6,0,w,h,curYaw,curPitch), project(8,-6,0,w,h,curYaw,curPitch), project(8,6,0,w,h,curYaw,curPitch), project(-8,6,0,w,h,curYaw,curPitch)];
+      ctx.fillStyle = phase === 'day' ? 'rgba(255,255,255,0.68)' : 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = 'rgba(212,175,55,0.45)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(floor[0].sx, floor[0].sy); floor.slice(1).forEach((p) => ctx.lineTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Floor grid
+      ctx.strokeStyle = phase === 'day' ? 'rgba(20,21,24,0.09)' : 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+      for (let gx = -6; gx <= 6; gx += 2) {
+        const a = project(gx,-6,0,w,h,curYaw,curPitch), b = project(gx,6,0,w,h,curYaw,curPitch);
+        ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(b.sx,b.sy); ctx.stroke();
+      }
+      for (let gy = -4; gy <= 4; gy += 2) {
+        const a = project(-8,gy,0,w,h,curYaw,curPitch), b = project(8,gy,0,w,h,curYaw,curPitch);
+        ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(b.sx,b.sy); ctx.stroke();
+      }
+
+      // Acoustic coverage / stage glow rings when Event-Day Simulation is ON
+      if (simActive) {
+        const st = zones.find((z) => z.id === 'stage') || zones[0];
+        const center = project(st.x, st.y + 2, 0.05, w, h, curYaw, curPitch);
+        [1, 2, 3].forEach((ring) => {
+          const rad = (50 + ring * 44) * ((t * 0.4 + ring * 0.3) % 1.4 + 0.55);
+          ctx.strokeStyle = `rgba(212,175,55,${Math.max(0, 0.38 - ring * 0.1)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(center.sx, center.sy, rad, rad * Math.sin(curPitch), 0, 0, Math.PI * 2); ctx.stroke();
+        });
+      }
+
+      // Painter's sort zones by depth
+      [...zones].sort((a, b) => project(a.x,a.y,0,w,h,curYaw,curPitch).depth - project(b.x,b.y,0,w,h,curYaw,curPitch).depth)
+        .forEach((z) => drawBox(z, w, h, curYaw, curPitch));
+
+      // Simulated guest crowd dots
+      if (simActive) {
+        crowd.forEach((c) => {
+          const mx = c.x + Math.sin(t + c.phase) * 0.16;
+          const my = c.y + Math.cos(t * 0.8 + c.phase) * 0.16;
+          const pt = project(mx, my, 0.25, w, h, curYaw, curPitch);
+          ctx.fillStyle = phase === 'day' ? '#18181B' : '#FDE68A';
+          ctx.globalAlpha = 0.72;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 3, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+</body>
+</html>

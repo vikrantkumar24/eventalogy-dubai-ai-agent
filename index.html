@@ -63,19 +63,19 @@
               <span class="gradient-text">planned by AI before you approve.</span>
             </h1>
             <p class="hero-sub hero-stagger-3">
-              One simple workspace for weddings, corporate summits, and live shows. Share a brief —
-              Eventalogy matches venues and partners, splits the budget, checks layout risks, and
-              <strong>pauses for your sign-off</strong> before sending any quote request.
+              Enter your event's <strong>5 basic requirements</strong> in our app — edit the
+              <strong>2D layout from every view</strong>, finalize to unlock the <strong>Vendor Work Order</strong>,
+              and share a separate <strong>public 3D walkthrough link</strong>.
             </p>
             <div class="hero-ctas hero-stagger-4">
-              <a class="btn btn-cta" href="#demo">Try live AI sandbox →</a>
-              <a class="btn btn-outline" href="https://www.canva.com/d/-WdyLWksrLpDjVK" target="_blank" rel="noopener">Open 14-slide pitch deck</a>
+              <a class="btn btn-cta" href="#demo">Try 2D + 3D Flow →</a>
+              <a class="btn btn-outline" href="preview.html" target="_blank" rel="noopener">Open Public 3D Preview ↗</a>
             </div>
             <div class="hero-checks hero-stagger-4">
-              <span><strong class="check-icon">✓</strong> Zero login sandbox</span>
-              <span><strong class="check-icon">✓</strong> 25/50/25 milestone plan</span>
-              <span><strong class="check-icon">✓</strong> Layout checks (planning aid)</span>
-              <span><strong class="check-icon">✓</strong> Human approval gate</span>
+              <span><strong class="check-icon">✓</strong> 5-requirement intake</span>
+              <span><strong class="check-icon">✓</strong> Host 2D + Vendor Work Order</span>
+              <span><strong class="check-icon">✓</strong> Separate 3D share link</span>
+              <span><strong class="check-icon">✓</strong> View-only (no exports)</span>
             </div>
           </div>
 
@@ -145,18 +145,18 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE JUDGE SANDBOX -->
+    <!-- INTERACTIVE JUDGE SANDBOX (NEW SENIOR FLOW: Lead -> 5 Req -> 2D Host/Vendor -> Public 3D Link) -->
     <section id="demo" class="section">
       <div class="container">
-        <div class="kicker">Interactive Judge Sandbox · No Login Needed</div>
-        <h2 class="h2">Try the AI planner in 10 seconds</h2>
-        <p class="lead">Pick a Dubai or India example below (or write your own). Change guest count mid-run to see it re-plan automatically, toggle a safety hold, and approve when ready.</p>
+        <div class="kicker">Interactive Flow Demo · Web &amp; Mobile App Journey</div>
+        <h2 class="h2">5 inputs → Editable 2D → Vendor Work Order → 3D Link</h2>
+        <p class="lead">Mirrors the real customer journey: collect contact info inside the app, gather 5 core requirements, edit the 2D layout across views, finalize to generate the Vendor Work Order, and share a view-only <strong>3D Preview link</strong> (no file exports).</p>
 
         <div class="demo-shell reveal">
           <div class="demo-topbar">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <strong style="font-size:14px;">Eventalogy Agent Workspace</strong>
-              <span id="modeBadge" class="mode-pill">Demo Sandbox · Sample Data</span>
+              <strong style="font-size:14px;">Eventalogy App Flow Preview</strong>
+              <span id="modeBadge" class="mode-pill">Demo Sandbox (Sample Data)</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">Currency:</span>
@@ -169,58 +169,100 @@
           </div>
 
           <div class="demo-body">
-            <!-- Input Column -->
+            <!-- Input Column: Lead Details + 5 Basic Requirements -->
             <div class="demo-input">
-              <div class="kicker" style="font-size:10.5px;">1. Pick a scenario</div>
-              <div class="preset-list">
-                <button type="button" class="preset-btn active" data-prompt="Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget. Need venue, AV/LED stage, catering, and photography.">
+              <div class="lead-badge">● App Lead Capture (Required in real app)</div>
+              <div class="lead-grid">
+                <div>
+                  <label class="req-lbl" for="leadName">Name</label>
+                  <input id="leadName" type="text" placeholder="Host / Organizer" value="Aarav Mehta" />
+                </div>
+                <div>
+                  <label class="req-lbl" for="leadPhone">Phone</label>
+                  <input id="leadPhone" type="tel" placeholder="+971 / +91" value="+971 50 000 0000" />
+                </div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <label class="req-lbl" for="leadEmail">Email (sandbox does not store PII)</label>
+                <input id="leadEmail" type="email" placeholder="you@company.com" value="host-demo@eventalogy.com" />
+              </div>
+
+              <div class="kicker" style="font-size:10px;margin:10px 0 6px;">Quick presets (fills 5 requirements)</div>
+              <div class="preset-list" style="margin:6px 0 12px;">
+                <button type="button" class="preset-btn active" data-type="Corporate Summit / Gala" data-city="Dubai" data-date="18 Feb 2027" data-guests="350" data-budget="220000" data-cur="AED" data-prompt="Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget.">
                   <strong>Dubai Corporate AI Summit</strong>
-                  350 guests · AED 220,000 · 18 Feb 2027
+                  350 guests · AED 220K · 18 Feb 2027
                 </button>
-                <button type="button" class="preset-btn" data-prompt="Plan a 300-guest corporate annual gala in Raipur on 20 Feb 2027 with a ₹12 lakh budget. Need venue, catering, stage/AV lighting, and photography.">
-                  <strong>Raipur Corporate Gala</strong>
-                  300 guests · ₹12L · 20 Feb 2027
-                </button>
-                <button type="button" class="preset-btn" data-prompt="Plan a 450-guest destination wedding in Jaipur on 12 Mar 2027 with a ₹30 lakh budget. Need courtyard venue, catering, floral decor, AV, and film.">
+                <button type="button" class="preset-btn" data-type="Destination Wedding" data-city="Jaipur" data-date="12 Mar 2027" data-guests="450" data-budget="3000000" data-cur="INR" data-prompt="Plan a 450-guest destination wedding in Jaipur on 12 Mar 2027 with a ₹30 lakh budget.">
                   <strong>Jaipur Destination Wedding</strong>
                   450 guests · ₹30L · 12 Mar 2027
                 </button>
-                <button type="button" class="preset-btn" data-prompt="Plan a 900-guest live music concert in Mumbai on 25 Apr 2027 with a ₹28 lakh budget. Need arena venue, sound, lighting, catering, and film crew.">
+                <button type="button" class="preset-btn" data-type="Concert / Live Show" data-city="Mumbai" data-date="25 Apr 2027" data-guests="900" data-budget="2800000" data-cur="INR" data-prompt="Plan a 900-guest live music concert in Mumbai on 25 Apr 2027 with a ₹28 lakh budget.">
                   <strong>Mumbai Live Concert</strong>
                   900 guests · ₹28L · 25 Apr 2027
                 </button>
               </div>
 
-              <label for="briefInput" class="kicker" style="font-size:10.5px;display:block;margin-bottom:6px;">2. Or edit the event brief</label>
-              <textarea id="briefInput" rows="4">Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget. Need venue, AV/LED stage, catering, and photography.</textarea>
+              <div class="kicker" style="font-size:10px;margin-bottom:6px;">5 Basic Requirements</div>
+              <div class="req-grid">
+                <div>
+                  <label class="req-lbl" for="reqType">1. Event Type</label>
+                  <select id="reqType">
+                    <option>Corporate Summit / Gala</option>
+                    <option>Destination Wedding</option>
+                    <option>Concert / Live Show</option>
+                    <option>Private Celebration</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="req-lbl" for="reqCity">2. City</label>
+                  <select id="reqCity">
+                    <option>Dubai</option><option>Abu Dhabi</option><option>Raipur</option><option>Mumbai</option><option>Delhi NCR</option><option>Jaipur</option><option>Bengaluru</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="req-lbl" for="reqDate">3. Date</label>
+                  <input id="reqDate" type="text" value="18 Feb 2027" />
+                </div>
+                <div>
+                  <label class="req-lbl" for="reqGuests">4. Guests</label>
+                  <input id="reqGuests" type="number" min="20" max="5000" value="350" />
+                </div>
+              </div>
+              <div style="margin-bottom:8px;">
+                <label class="req-lbl" for="reqBudget">5. Target Budget (selected currency)</label>
+                <input id="reqBudget" type="number" min="1000" value="220000" />
+              </div>
 
-              <label class="hold-toggle">
+              <textarea id="briefInput" rows="2" style="display:none;">Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget.</textarea>
+
+              <label class="hold-toggle" style="margin:10px 0;">
                 <input id="safetyToggle" type="checkbox" style="margin-top:2px;" />
-                <span><strong>Test safety hold:</strong> simulate a power overload so you can watch the agent block approval until resolved.</span>
+                <span><strong>Test safety hold:</strong> simulate power overload before approval.</span>
               </label>
 
-              <button id="runBtn" type="button" class="btn btn-cta" style="width:100%;">Run AI Event Planner →</button>
+              <button id="runBtn" type="button" class="btn btn-cta" style="width:100%;">Generate 2D Plan &amp; Budget →</button>
 
               <div class="disclosure-note">
-                <strong>Honest disclosure (per DCDE rules):</strong><br />
-                Production Firestore holds <strong>31,041 venues &amp; 9,257 partners</strong>. This zero-login sandbox runs on curated sample data so judges never hit sign-in walls. Payments operate in <strong>test mode</strong>. Confirm real listing details directly before paying any advance.
+                <strong>Honest disclosure:</strong> Sandbox does <strong>not</strong> store your email/phone. Production Firestore holds <strong>31,041 venues / 9,257 partners</strong>. Payments run in <strong>test mode</strong>.
               </div>
             </div>
 
-            <!-- Output Column -->
+            <!-- Output Column: 2D Layout (Host/Vendor) | Plan & Budget | Technical Trace -->
             <div class="demo-output">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                 <div class="view-switch" style="margin:0;" role="tablist" aria-label="Output view">
-                  <button type="button" data-view="simple" class="active" role="tab" aria-selected="true">Judge View (Simple)</button>
-                  <button type="button" data-view="trace" role="tab" aria-selected="false">Technical Trace (15 Nodes)</button>
+                  <button type="button" data-view="layout2d" class="active" role="tab" aria-selected="true">2D Layout &amp; 3D Link</button>
+                  <button type="button" data-view="simple" role="tab" aria-selected="false">Budget &amp; Approval</button>
+                  <button type="button" data-view="trace" role="tab" aria-selected="false">Trace (15 Nodes)</button>
                 </div>
                 <span id="workflowTag" style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--text-muted);"></span>
               </div>
               <div id="outputArea">
                 <div class="empty-state">
                   <img src="assets/logo.png" alt="Eventalogy mark" />
-                  <h3 style="font-size:17px;margin-bottom:6px;">Ready to plan your event brief</h3>
-                  <p style="font-size:13.5px;color:var(--text-secondary);max-width:410px;">Click <strong>Run AI Event Planner</strong> on the left to see the matched venue, live budget split, planning checks, and human approval gate.</p>
+                  <h3 style="font-size:17px;margin-bottom:6px;">Enter 5 requirements to generate your layout</h3>
+                  <p style="font-size:13.5px;color:var(--text-secondary);max-width:420px;">You'll get an editable <strong>2D Host Drawing</strong> across views, unlock a <strong>Vendor Work Order</strong> once finalized, and generate a shareable public <strong>3D Preview link</strong>.</p>
                 </div>
               </div>
             </div>

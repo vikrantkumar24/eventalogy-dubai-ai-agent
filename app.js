@@ -33,10 +33,100 @@ const PARTNER_LOGOS = [
 ];
 
 let currentCurrency = 'AED';
-let currentView = 'simple'; // simple | trace
+let currentView = 'layout2d'; // layout2d | simple | trace
+let layoutMode = 'host'; // host | vendor
+let layoutView = 'top'; // top | front | flow
+let layoutFinalized = false;
+let selectedZoneId = 'stage';
+let layoutZones = [
+  { id: 'stage', label: 'Main Stage & LED', x: 0, y: -3.5, w: 6.4, d: 2.3, h: 1.1, color: '#D4AF37', cap: 'Keynote & AV', kw: 48 },
+  { id: 'seating', label: 'Guest Seating', x: 0, y: 0.3, w: 6.6, d: 3.8, h: 0.35, color: '#64748B', cap: '350 pax', kw: 0 },
+  { id: 'vip', label: 'VIP Lounge', x: -5.7, y: 0.3, w: 3.1, d: 3.2, h: 0.6, color: '#7C3AED', cap: '40 seats', kw: 6 },
+  { id: 'catering', label: 'Dining & Buffet', x: 5.7, y: 0.3, w: 3.4, d: 3.2, h: 0.65, color: '#059669', cap: 'Hospitality', kw: 18 },
+  { id: 'av', label: 'FOH Sound', x: 1.2, y: 3.85, w: 3.5, d: 1.9, h: 0.85, color: '#2563EB', cap: 'Control desk', kw: 12 },
+  { id: 'entry', label: 'Entry Gate', x: -4.4, y: 3.85, w: 3.5, d: 1.9, h: 1.4, color: '#D97706', cap: 'Check-in', kw: 4 },
+];
 let lastResponse = null;
 let approvalState = 'pending'; // pending | approved
 let activeRunToken = 0;
+
+function buildShare3dUrl(p) {
+  const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'preview.html';
+  const params = new URLSearchParams({
+    title: `${p.parsed.city} ${p.parsed.eventType}`,
+    city: p.parsed.city,
+    guests: String(p.parsed.guests),
+    venue: p.selectedVenue.name,
+    status: layoutFinalized ? 'Finalized (Vendor Work Order Issued)' : 'Host Draft (Editable)',
+    zones: JSON.stringify(layoutZones.map((z) => ({ id: z.id, label: z.label, x: z.x, y: z.y, w: z.w, d: z.d, h: z.h, color: z.color, cap: z.id === 'seating' ? `${p.parsed.guests} pax` : z.cap }))),
+  });
+  return `${base}?${params.toString()}`;
+}
+
+function build2dSvg(p) {
+  const isVendor = layoutMode === 'vendor';
+  const bgLine = isVendor ? 'rgba(148,163,184,0.16)' : 'rgba(24,24,27,0.06)';
+  const txtCol = isVendor ? '#E2E8F0' : '#18181B';
+  const subCol = isVendor ? '#93C5FD' : '#52525B';
+
+  if (layoutView === 'front') {
+    const stageZ = layoutZones.find((z) => z.id === 'stage') || layoutZones[0];
+    const bars = layoutZones.map((z) => {
+      const px = 310 + z.x * 32;
+      const pw = z.w * 24;
+      const ph = z.h * 90;
+      const sel = z.id === selectedZoneId && !isVendor;
+      return `<g data-zpick="${z.id}" style="cursor:${isVendor ? 'default' : 'pointer'};">
+        <rect x="${px - pw / 2}" y="${250 - ph}" width="${pw}" height="${ph}" rx="6" fill="${isVendor ? 'rgba(56,189,248,0.14)' : z.color}" fill-opacity="${isVendor ? 1 : 0.82}" stroke="${sel ? '#141518' : isVendor ? '#38BDF8' : 'rgba(255,255,255,0.6)'}" stroke-width="${sel ? 3 : 1.5}" />
+        <text x="${px}" y="${242 - ph}" text-anchor="middle" fill="${txtCol}" font-size="10.5" font-weight="700" font-family="Outfit, sans-serif">${escapeHtml(z.label.split(' ')[0])}${isVendor ? ` (${(z.h * 3).toFixed(1)}m)` : ''}</text>
+      </g>`;
+    }).join('');
+    return `<svg class="canvas2d-svg" viewBox="0 0 620 300" aria-label="2D stage front elevation">
+      <line x1="20" y1="250" x2="600" y2="250" stroke="${isVendor ? '#38BDF8' : '#18181B'}" stroke-width="2" />
+      <text x="26" y="24" fill="${subCol}" font-size="11" font-weight="700" font-family="monospace">${isVendor ? 'VENDOR ELEVATION · STAGE CLEARANCE & RIGGING' : 'HOST VIEW · FRONT ELEVATION'}</text>
+      ${isVendor ? `<line x1="30" y1="68" x2="590" y2="68" stroke="#F59E0B" stroke-dasharray="6 4" stroke-width="1.5"/><text x="590" y="60" text-anchor="end" fill="#FCD34D" font-size="10" font-family="monospace">TRUSS CLEARANCE 5.8m</text>` : ''}
+      ${bars}
+      <text x="310" y="278" text-anchor="middle" fill="${subCol}" font-size="10.5" font-family="monospace">${isVendor ? `WIDTH 24.0m · TOTAL LOAD ${p.engineering.totalPowerKw} kW · ${stageZ.w.toFixed(1)}m STAGE` : 'Drag/select zones in Top Plan to reposition'}</text>
+    </svg>`;
+  }
+
+  // Top Plan & Guest Flow
+  const gridLines = [];
+  for (let gx = 40; gx <= 580; gx += 45) gridLines.push(`<line x1="${gx}" y1="28" x2="${gx}" y2="288" stroke="${bgLine}" />`);
+  for (let gy = 28; gy <= 288; gy += 40) gridLines.push(`<line x1="40" y1="${gy}" x2="580" y2="${gy}" stroke="${bgLine}" />`);
+
+  const rects = layoutZones.map((z) => {
+    const cx = 310 + z.x * 32;
+    const cy = 158 + z.y * 24;
+    const rw = z.w * 28;
+    const rh = z.d * 21;
+    const sel = z.id === selectedZoneId && !isVendor;
+    return `<g data-zpick="${z.id}" style="cursor:${isVendor ? 'default' : 'pointer'};">
+      <rect x="${cx - rw / 2}" y="${cy - rh / 2}" width="${rw}" height="${rh}" rx="${isVendor ? 4 : 10}"
+        fill="${isVendor ? 'rgba(56,189,248,0.12)' : z.color}" fill-opacity="${isVendor ? 1 : 0.86}"
+        stroke="${sel ? '#141518' : isVendor ? '#38BDF8' : '#FFFFFF'}" stroke-width="${sel ? 3 : 1.5}" />
+      <text x="${cx}" y="${cy - 3}" text-anchor="middle" fill="${isVendor ? '#F8FAFC' : '#FFFFFF'}" font-size="9.5" font-weight="700" font-family="Outfit, sans-serif">${escapeHtml(z.label)}</text>
+      <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="${isVendor ? '#7DD3FC' : 'rgba(255,255,255,0.88)'}" font-size="8.5" font-family="monospace">${isVendor ? `${(z.w * 1.5).toFixed(1)}×${(z.d * 1.5).toFixed(1)}m · ${z.kw}kW` : (z.id === 'seating' ? `${p.parsed.guests} pax` : escapeHtml(z.cap))}</text>
+    </g>`;
+  }).join('');
+
+  const flowArrows = layoutView === 'flow' ? `
+    <defs><marker id="fArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#D4AF37"/></marker></defs>
+    <path d="M176 262 Q210 210 290 175" fill="none" stroke="#D4AF37" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#fArr)" />
+    <path d="M176 262 Q130 220 135 190" fill="none" stroke="#A78BFA" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#fArr)" />
+    <path d="M350 170 Q425 168 455 168" fill="none" stroke="#34D399" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#fArr)" />
+    <text x="565" y="46" text-anchor="end" fill="#6EE7B7" font-size="9.5" font-weight="700" font-family="monospace">EXIT A ↗ · EXIT B ↘</text>
+  ` : '';
+
+  return `<svg class="canvas2d-svg" viewBox="0 0 620 316" aria-label="2D editable event layout">
+    ${gridLines.join('')}
+    <rect x="40" y="28" width="540" height="260" rx="12" fill="none" stroke="${isVendor ? '#38BDF8' : '#C59B27'}" stroke-width="2" stroke-dasharray="${isVendor ? '8 4' : 'none'}" />
+    <text x="48" y="20" fill="${subCol}" font-size="10.5" font-weight="700" font-family="monospace">${isVendor ? `VENDOR PRODUCTION DRAWING · ${p.selectedVenue.name.toUpperCase()} · ${p.engineering.exits} EXITS` : `HOST 2D CONCEPT (${layoutView === 'flow' ? 'GUEST FLOW' : 'TOP PLAN'}) · CLICK A ZONE TO EDIT`}</text>
+    ${rects}
+    ${flowArrows}
+    ${isVendor ? `<text x="310" y="305" text-anchor="middle" fill="#7DD3FC" font-size="10" font-family="monospace">24.0m × 18.0m BOUNDARY · TOTAL LOAD ${p.engineering.totalPowerKw}/${p.engineering.venuePowerKw} kW · LOCKED FOR WORK ORDER</text>` : ''}
+  </svg>`;
+}
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (m) => (
@@ -273,7 +363,7 @@ function getEffectiveSteps(p) {
     if (approvalState === 'approved') {
       if (s.node === 'approval_agent') return { ...s, status: 'completed', detail: 'Approved by human reviewer — graph resumed.' };
       if (s.node === 'booking_agent') return { ...s, status: 'completed', ms: 145, detail: `Created ${p.rfqPackages.length} structured draft RFQ packages (test mode).` };
-      if (s.node === 'communication_agent') return { ...s, status: 'completed', ms: 95, detail: 'Summary prepared and ready for JSON export / review.' };
+      if (s.node === 'communication_agent') return { ...s, status: 'completed', ms: 95, detail: 'Summary prepared — share via generated public 3D Preview link (no exports).' };
     }
     return s;
   });
@@ -306,10 +396,10 @@ function renderResult(resp, showStepsCount = 99) {
     } else if (approvalState === 'approved') {
       gateHtml = `
         <div class="gate-card approved">
-          <strong style="color:var(--emerald);">✓ Approved — ${p.rfqPackages.length} draft quote requests ready (test mode)</strong>
-          <p>Workflow <code>${escapeHtml(p.workflowId)}</code> resumed after your sign-off. No real bookings or money moved in this sandbox.</p>
+          <strong style="color:var(--emerald);">✓ Approved — Work Order &amp; ${p.rfqPackages.length} draft RFQs ready (test mode)</strong>
+          <p>Workflow <code>${escapeHtml(p.workflowId)}</code> resumed after your sign-off. Share via the public <strong>3D Preview link</strong> (designs are not exportable).</p>
           <div class="gate-actions">
-            <button type="button" class="btn btn-ink btn-sm" id="btnDownloadJson">Download plan &amp; RFQs (JSON)</button>
+            <a class="btn btn-ink btn-sm" href="${escapeHtml(buildShare3dUrl(p))}" target="_blank" rel="noopener">Open 3D Preview Link ↗</a>
             <button type="button" class="btn btn-outline btn-sm" id="btnResetDemo">Plan another event</button>
           </div>
         </div>`;
@@ -317,11 +407,10 @@ function renderResult(resp, showStepsCount = 99) {
       gateHtml = `
         <div class="gate-card">
           <strong style="color:#78350F;">⏸ Waiting for your approval (Human-in-the-Loop)</strong>
-          <p>Nothing is sent to any venue or vendor yet. Review the estimate above, test a safety hold, or approve to create draft quote requests.</p>
+          <p>Nothing is sent to any venue or vendor yet. Review the estimate, finalize your 2D layout, or test a safety hold.</p>
           <div class="gate-actions">
             <button type="button" class="btn btn-success btn-sm" id="btnApprovePlan">✓ Approve &amp; prepare ${p.rfqPackages.length} draft RFQs</button>
             <button type="button" class="btn btn-danger-outline btn-sm" id="btnTestHold">Test safety hold</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnDownloadJson">Export draft JSON</button>
           </div>
         </div>`;
     }
@@ -329,7 +418,71 @@ function renderResult(resp, showStepsCount = 99) {
 
   const targetDisplay = Math.round(p.budget.targetInr * CURRENCY[currentCurrency].rate);
 
-  if (currentView === 'trace') {
+  if (currentView === 'layout2d') {
+    const shareUrl = buildShare3dUrl(p);
+    const activeZone = layoutZones.find((z) => z.id === selectedZoneId) || layoutZones[0];
+    const workOrderHtml = layoutMode === 'vendor' ? `
+      <div style="margin-top:14px;background:#FFFFFF;border:1px solid var(--border);border-radius:16px;padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13.5px;">Vendor Production Work Order (${escapeHtml(p.workflowId.toUpperCase())})</strong>
+          <span class="micro-tag live">✓ Issued after Host Finalize</span>
+        </div>
+        <table class="wo-table">
+          <thead><tr><th>WO #</th><th>Vendor Scope</th><th>Assigned Partner (Sample)</th><th>Power</th></tr></thead>
+          <tbody>
+            ${p.vendors.map((v, idx) => `<tr><td><code>WO-0${idx + 1}</code></td><td>${escapeHtml(v.label)}</td><td>${escapeHtml(v.name)}</td><td>${v.powerDrawKw || 0} kW</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : '';
+
+    out.innerHTML = `
+      <div class="planner2d-toolbar">
+        <div class="seg-switch" role="group" aria-label="2D Drawing Type">
+          <button type="button" id="modeHostBtn" class="${layoutMode === 'host' ? 'active' : ''}">Host View (Editable)</button>
+          <button type="button" id="modeVendorBtn" class="${layoutMode === 'vendor' ? 'active' : ''} ${layoutFinalized ? '' : 'locked'}">${layoutFinalized ? 'Vendor Work Order' : '🔒 Vendor Layout (Finalize first)'}</button>
+        </div>
+        <div class="seg-switch" role="group" aria-label="2D Camera View">
+          <button type="button" data-lview="top" class="${layoutView === 'top' ? 'active' : ''}">Top Plan</button>
+          <button type="button" data-lview="front" class="${layoutView === 'front' ? 'active' : ''}">Stage Front</button>
+          <button type="button" data-lview="flow" class="${layoutView === 'flow' ? 'active' : ''}">Guest Flow</button>
+        </div>
+      </div>
+
+      <div class="canvas2d-wrap ${layoutMode === 'vendor' ? 'vendor-mode' : ''}">
+        ${build2dSvg(p)}
+        ${layoutMode === 'host' ? `
+          <div class="zone-nudge-bar">
+            <span>Selected: <strong>${escapeHtml(activeZone.label)}</strong> · Click any zone or nudge:</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="nudge-btns">
+                <button type="button" class="nudge-btn" data-nudge="-0.6,0" aria-label="Move left">←</button>
+                <button type="button" class="nudge-btn" data-nudge="0,-0.5" aria-label="Move up">↑</button>
+                <button type="button" class="nudge-btn" data-nudge="0,0.5" aria-label="Move down">↓</button>
+                <button type="button" class="nudge-btn" data-nudge="0.6,0" aria-label="Move right">→</button>
+              </div>
+              <button type="button" id="btnFinalizeLayout" class="btn btn-cta btn-sm">${layoutFinalized ? '✓ Finalized — Open Vendor View' : 'Finalize Concept & Layout →'}</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      ${workOrderHtml}
+
+      <div class="share3d-row">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#D4AF37;">Public Shareable 3D Preview Link</div>
+          <div class="share3d-url" title="${escapeHtml(shareUrl)}">${escapeHtml(shareUrl)}</div>
+        </div>
+        <button type="button" id="btnCopy3dLink" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#FFFFFF !important;border-color:rgba(255,255,255,0.2);">Copy Link</button>
+        <a class="btn btn-cta btn-sm" href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener">Open 3D Preview ↗</a>
+      </div>
+
+      <div class="no-export-bar">
+        <span><strong>🔒 View-Only Policy:</strong> 2D designs &amp; 3D layouts are <strong>not exportable</strong>. Share only via the generated 3D Preview link above.</span>
+      </div>
+    `;
+  } else if (currentView === 'trace') {
     const traceHtml = steps.slice(0, showStepsCount).map((s, idx) => `
       <div class="trace-step ${escapeHtml(s.status)}">
         <div style="min-width:190px;">
@@ -475,6 +628,54 @@ function renderResult(resp, showStepsCount = 99) {
     });
   }
 
+  // Bind dynamic 2D/3D planner buttons cleanly
+  document.getElementById('modeHostBtn')?.addEventListener('click', () => {
+    layoutMode = 'host';
+    renderResult(lastResponse, 99);
+  });
+  document.getElementById('modeVendorBtn')?.addEventListener('click', () => {
+    if (!layoutFinalized) {
+      layoutFinalized = true;
+    }
+    layoutMode = 'vendor';
+    renderResult(lastResponse, 99);
+  });
+  document.querySelectorAll('[data-lview]').forEach((b) => {
+    b.addEventListener('click', () => {
+      layoutView = b.dataset.lview;
+      renderResult(lastResponse, 99);
+    });
+  });
+  document.querySelectorAll('[data-zpick]').forEach((g) => {
+    g.addEventListener('click', () => {
+      if (layoutMode === 'vendor') return;
+      selectedZoneId = g.dataset.zpick;
+      renderResult(lastResponse, 99);
+    });
+  });
+  document.querySelectorAll('[data-nudge]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [dx, dy] = btn.dataset.nudge.split(',').map(Number);
+      const z = layoutZones.find((x) => x.id === selectedZoneId);
+      if (!z) return;
+      z.x = Math.max(-6.2, Math.min(6.2, +(z.x + dx).toFixed(2)));
+      z.y = Math.max(-4.5, Math.min(4.5, +(z.y + dy).toFixed(2)));
+      layoutFinalized = false; // editing resets vendor lock until finalized again!
+      renderResult(lastResponse, 99);
+    });
+  });
+  document.getElementById('btnFinalizeLayout')?.addEventListener('click', () => {
+    layoutFinalized = true;
+    layoutMode = 'vendor';
+    renderResult(lastResponse, 99);
+  });
+  document.getElementById('btnCopy3dLink')?.addEventListener('click', async (e) => {
+    const url = buildShare3dUrl(p);
+    try { await navigator.clipboard.writeText(url); e.currentTarget.textContent = '✓ Copied!'; }
+    catch (_) { e.currentTarget.textContent = 'Use Open ↗'; }
+    setTimeout(() => { e.target.textContent = 'Copy Link'; }, 2000);
+  });
+
   // Bind dynamic buttons cleanly (no inline onclick globals needed)
   document.getElementById('btnApprovePlan')?.addEventListener('click', () => {
     approvalState = 'approved';
@@ -509,30 +710,47 @@ function renderResult(resp, showStepsCount = 99) {
   });
   document.getElementById('btnResetDemo')?.addEventListener('click', () => {
     document.getElementById('safetyToggle').checked = false;
+    layoutFinalized = false;
+    layoutMode = 'host';
     runWorkflow();
   });
-  document.getElementById('btnDownloadJson')?.addEventListener('click', () => {
-    if (!lastResponse) return;
-    const blob = new Blob([JSON.stringify(lastResponse, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${lastResponse.plan.workflowId}-eventalogy-plan.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+}
+
+function buildPromptFrom5Inputs() {
+  const type = document.getElementById('reqType')?.value || 'Corporate Summit / Gala';
+  const city = document.getElementById('reqCity')?.value || 'Dubai';
+  const date = document.getElementById('reqDate')?.value.trim() || '18 Feb 2027';
+  const guests = Math.max(20, Math.min(5000, Number(document.getElementById('reqGuests')?.value) || 350));
+  const rawBudget = Number(document.getElementById('reqBudget')?.value) || 220000;
+  const cur = currentCurrency;
+  const budgetStr = cur === 'AED' ? `AED ${rawBudget}` : cur === 'USD' ? `$${rawBudget}` : `₹${rawBudget}`;
+  const brief = `Plan a ${guests}-guest ${city} ${type} on ${date} with a ${budgetStr} budget.`;
+  const briefEl = document.getElementById('briefInput');
+  if (briefEl) briefEl.value = brief;
+  return {
+    brief,
+    overrides: {
+      eventType: type,
+      city,
+      date,
+      guests,
+      budgetInr: Math.round(rawBudget / CURRENCY[cur].rate),
+    },
+  };
 }
 
 async function runWorkflow(overrides = {}, invalidatedStages = []) {
   const token = ++activeRunToken;
-  const prompt = document.getElementById('briefInput').value.trim();
+  const built = Object.keys(overrides).length ? { brief: document.getElementById('briefInput').value.trim(), overrides } : buildPromptFrom5Inputs();
+  const prompt = built.brief;
+  const useOverrides = built.overrides || overrides;
   const simHold = document.getElementById('safetyToggle').checked;
   const btn = document.getElementById('runBtn');
   btn.disabled = true;
-  btn.textContent = 'Planning your event...';
+  btn.textContent = 'Building 2D plan & budget...';
   approvalState = 'pending';
 
-  const resp = await callAgent(prompt, overrides, simHold, invalidatedStages);
+  const resp = await callAgent(prompt, useOverrides, simHold, invalidatedStages);
   if (token !== activeRunToken) return;
   lastResponse = resp;
 
@@ -546,7 +764,7 @@ async function runWorkflow(overrides = {}, invalidatedStages = []) {
     renderResult(resp, 99);
   }
   btn.disabled = false;
-  btn.textContent = 'Run AI Event Planner →';
+  btn.textContent = 'Generate 2D Plan & Budget →';
 }
 
 // ─── Hero Studio Preview Card (mirrors eventalogy.com auto-cycling card) ───
@@ -605,11 +823,11 @@ function renderHeroPreview(tab) {
 
 // ─── Timeline (Gantt) + Escrow Callout ───
 const TIMELINE = [
-  { num: 'Step 01', title: 'Brief & Shortlist', start: 0, width: 25, owner: 'AI + You', handles: 'Structures date, city, guest count, and budget — matching sample venues and partners in parallel.', approval: 'Review the shortlist and change guests or city anytime.' },
-  { num: 'Step 02', title: 'Budget & Safety Check', start: 20, width: 24, owner: 'Rules Engine', handles: 'Computes itemized costs in code (no LLM math) and flags power or capacity issues as a planning aid.', approval: 'Resolve any flagged issue before moving forward.' },
-  { num: 'Step 03', title: 'Human Approval Gate', start: 42, width: 22, owner: 'You', handles: 'LangGraph pauses cleanly and saves state in Firestore — zero emails or quote requests go out silently.', approval: 'Click Approve when the plan looks right.' },
-  { num: 'Step 04', title: 'Draft Quotes & 3D', start: 62, width: 22, owner: 'Studio + Partners', handles: 'Creates structured draft quote requests and opens the 3D Event Studio for stage & seating walkthroughs.', approval: 'Compare written quotes and lock the 25% booking step.' },
-  { num: 'Step 05', title: 'Event Day & Closeout', start: 80, width: 20, owner: 'Coordinator', handles: 'Tracks load-in, sound check, guest flow, and invoices inside one run-of-show.', approval: 'Sign off completion to unlock the final 25% milestone.' },
+  { num: 'Step 01', title: 'App Lead + 5 Inputs', start: 0, width: 22, owner: 'Web / Mobile App', handles: 'Captures email & phone so our team can reach out, plus 5 basics: event type, city, date, guests, and budget.', approval: 'Share your contact details inside the app to save your plan.' },
+  { num: 'Step 02', title: 'Host 2D Layout (Editable)', start: 19, width: 22, owner: 'Host + AI', handles: 'Generates an editable 2D plan across Top Plan, Stage Front, and Guest Flow views.', approval: 'Reposition zones freely until concepting feels right.' },
+  { num: 'Step 03', title: 'Finalize → Vendor Work Order', start: 39, width: 22, owner: 'Host Sign-Off', handles: 'Once finalized, locks a second technical 2D drawing with dimensions, power kW & Vendor Work Order.', approval: 'Vendor production drawing unlocks only after your sign-off.' },
+  { num: 'Step 04', title: 'Public 3D Preview Link', start: 59, width: 22, owner: 'Shareable Link', handles: 'Creates a separate view-only web link with Walkthrough, Experience Zones & Event-Day Simulation.', approval: 'Zero raw file exports — share safely using the 3D link.' },
+  { num: 'Step 05', title: 'Event Day & Closeout', start: 79, width: 21, owner: 'Coordinator', handles: 'Tracks load-in, sound check, guest flow, and 25/50/25 milestones in one run-of-show.', approval: 'Sign off completion to unlock the final 25% milestone.' },
 ];
 let ganttIdx = 0;
 
@@ -994,7 +1212,7 @@ document.getElementById('bizCanvasGrid').innerHTML = `
 const FAQS = [
   ['Is this sandbox using live AI or sample data?', 'By default it runs a clearly labelled Demo Sandbox over curated sample data so judges get instant, zero-login results. Adding OPENROUTER_API_KEY or GEMINI_API_KEY in Vercel switches summaries to live LLM calls automatically. Production Firestore holds 31,041 venues and 9,257 partners.'],
   ['What makes Eventalogy different from ChatGPT or a directory?', 'A directory only lists phone numbers; a chatbot writes text with no real workflow state. Eventalogy coordinates 15 specialized LangGraph steps, computes budgets in code, re-plans downstream when you change guests or city, and pauses at a human approval gate before anything is sent.'],
-  ['Are the listed venues and partners guaranteed or pre-verified?', 'No. Following the same honest policy as eventalogy.com, listing details are shared by venues and partners. Confirm availability, pricing, documents, and terms directly before paying any advance.'],
+  ['Can I export or download the 2D drawings or 3D layout?', 'No — 2D designs and 3D layouts are view-only and not exportable to protect IP and partner quotes. To share with stakeholders or guests, use the generated public 3D Preview link (Walkthrough, Experience Zones & Event-Day Simulation).'],
   ['How are payments handled during judging?', 'Payments and 25/50/25 milestone releases run strictly in test/escrow-boundary mode for competition judging. No real money moves when you click Approve here.'],
   ['Are the safety & layout checks a substitute for licensed engineers?', 'No — they are a planning aid that flags capacity, egress, and power thresholds early so teams catch surprises before booking. Always confirm final safety requirements with licensed professionals and the venue.'],
   ['Where are the 3D Event Studio and Partner app?', 'The 3D Event Studio is live at eventalogy.com/studio/3d and the Web Studio at eventalogy.com/studio/index.html. The Partner Portal runs separately with dedicated partner auth so client and vendor accounts never mix.'],
@@ -1279,8 +1497,19 @@ document.querySelectorAll('.preset-btn').forEach((b) => {
   b.addEventListener('click', () => {
     document.querySelectorAll('.preset-btn').forEach((x) => x.classList.remove('active'));
     b.classList.add('active');
+    if (b.dataset.type) document.getElementById('reqType').value = b.dataset.type;
+    if (b.dataset.city) document.getElementById('reqCity').value = b.dataset.city;
+    if (b.dataset.date) document.getElementById('reqDate').value = b.dataset.date;
+    if (b.dataset.guests) document.getElementById('reqGuests').value = b.dataset.guests;
+    if (b.dataset.budget) document.getElementById('reqBudget').value = b.dataset.budget;
+    if (b.dataset.cur) {
+      currentCurrency = b.dataset.cur;
+      document.querySelectorAll('.currency-switch button').forEach((x) => x.classList.toggle('active', x.dataset.cur === currentCurrency));
+    }
     document.getElementById('briefInput').value = b.dataset.prompt;
     document.getElementById('safetyToggle').checked = false;
+    layoutFinalized = false;
+    layoutMode = 'host';
     runWorkflow();
   });
 });
