@@ -679,21 +679,36 @@ function renderEscrowCallout(idx) {
   `;
 }
 
-// ─── Visual Agent Card (13) & Business Model Canvas (12) ───
+// ─── 5-Second Visual Agent Card (13) & Executive Poster BMC (12) ───
+const SVG_ICON = {
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>',
+  nodes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M10.5 7L6.5 16.5M13.5 7l4 9.5M7.5 19h9"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+  db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.7c0 2.3-5 1.7-5 4 0 1.1 1.1 1.8 2.5 1.8s2.5-.6 2.5-1.6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1L13 19.1"/></svg>',
+};
+
 const AGENT_CARD = [
-  { num: '01', cat: 'Core', title: 'Defined Task', body: 'Matches venues & partners, checks slots, computes budgets, drafts 3D layouts, flags risks, waits for approval, and prepares quote requests.' },
-  { num: '02', cat: 'Trigger', title: 'How It Starts', body: 'Plain event brief or edit in the AI Workspace / Studio chat, WhatsApp/Instagram webhook, or external MCP call (/mcp).' },
-  { num: '03', cat: 'Graph', title: 'Multi-Agent Shape', body: '15 LangGraph nodes: hub-and-spoke orchestrator + 14 specialists with parallel Send[] fan-out.', dark: true },
-  { num: '04', cat: 'Tools', title: 'Models & Integrations', body: 'OpenRouter (gpt-4o-mini) → Gemini fallback, LangGraph + FirestoreCheckpointer, Firebase Auth, OpenCV extractor, Razorpay test mode, MCP SDK.', span: true },
-  { num: '05', cat: 'Data', title: 'Data Sources', body: 'Firestore user-data: 31,041 venues, 9,257 partners, 238 cities. Sample subset powers this zero-login sandbox.' },
-  { num: '06', cat: 'Safety', title: 'Human Approval Gates', body: 'LangGraph interrupt() plan approval · Curator safety hold · Quote accept/decline · Milestone payout sign-off.' },
-  { num: '07', cat: 'Resilience', title: 'When Unsure or Fails', body: 'Auto-fallback OpenRouter → Gemini on 429/5xx · Prompts clarification on malformed edits · Fail-closed webhooks (400).' },
-  { num: '08', cat: 'Security', title: 'Data Handling & Auth', body: 'Strict Firebase Auth, role claims (client/vendor/admin), separated Partner app, IDOR guards, scoped MCP keys, audit logs.' },
-  { num: '09', cat: 'Workflow', title: 'Re-Planning Logic', body: 'Changing guests, city, or budget automatically invalidates stale search → budget → approval nodes and re-runs only affected steps.' },
-  { num: '10', cat: 'Economics', title: 'Cost Per Task (Est.)', body: 'Primary LLM ~$0.006–$0.012 · Blended incl. fallback, Cloud Run & Firestore: ~$0.015–$0.15 USD per completed plan.', dark: true, costBar: true },
-  { num: '11', cat: 'Status', title: 'Built vs. Planned', body: 'Built: 15-node runtime, 40K+ DB, 3D Studio, /brand-deck, deployed api.eventalogy.com, 262/262 Jest tests. Next: streaming speed & UAE rollout.' },
-  { num: '12', cat: 'Honesty', title: 'Disclosed Limits', body: 'Live QA runs ~80–120s (optimising). Test-mode payments for judging. Sample data in sandbox. Minor category dedupe queued.' },
-  { num: '13', cat: 'Links', title: 'Verified Live Links', body: 'Open every surface directly:', span: true, links: [
+  { num: '01', cat: 'Core', icon: 'target', big: 'End-to-End Event Plans', sub: 'Venues, partners, budgets, 3D layout & draft RFQs.', chips: ['Plan', 'Check', 'Approve'] },
+  { num: '02', cat: 'Trigger', icon: 'bolt', big: 'Chat, WhatsApp or MCP', sub: 'Starts from one brief or mid-run edit.', chips: ['AI Studio', 'WhatsApp', '/mcp'] },
+  { num: '03', cat: 'Shape', icon: 'nodes', big: '15-Node Graph', sub: '1 orchestrator + 14 specialists with parallel Send[].', chips: ['LangGraph', 'Firestore State'], dark: true },
+  { num: '04', cat: 'Tools', icon: 'cpu', big: 'Multi-Model + OpenCV + MCP', sub: 'OpenRouter (gpt-4o-mini) with Gemini fallback.', chips: ['OpenRouter', 'Gemini', 'Firebase', 'OpenCV', 'Razorpay Test', 'MCP SDK'], span: true },
+  { num: '05', cat: 'Data', icon: 'db', big: '40,298 Live Listings', sub: '31,041 venues · 9,257 partners · 238 cities.', chips: ['Sample in sandbox'] },
+  { num: '06', cat: 'Safety', icon: 'hand', big: 'Human Sign-Off First', sub: 'Nothing sends or books without explicit approval.', chips: ['interrupt()', 'Safety Hold'] },
+  { num: '07', cat: 'Fallback', icon: 'refresh', big: 'Fail-Safe Recovery', sub: 'Auto-switches provider on 429/5xx; rejects bad webhooks.', chips: ['Gemini Retry', 'HTTP 400'] },
+  { num: '08', cat: 'Security', icon: 'lock', big: 'Zero-Trust Access', sub: 'Role claims, separated Partner app & IDOR guards.', chips: ['Auth', 'IDOR', 'Audit Logs'] },
+  { num: '09', cat: 'Workflow', icon: 'refresh', big: 'Smart Re-Planning', sub: 'Edit guests or city → re-runs only affected steps.', chips: ['Stage Invalidation'] },
+  { num: '10', cat: 'Cost', icon: 'coin', big: '$0.015 – $0.15 / plan', sub: 'Blended USD est. (primary LLM ~$0.006–$0.012).', dark: true, costBar: true },
+  { num: '11', cat: 'Status', icon: 'check', big: 'Live & Passing Tests', sub: 'Web, 3D Studio, /brand-deck & API fixes live.', chips: ['262/262 Jest'] },
+  { num: '12', cat: 'Limits', icon: 'info', big: 'Honest Disclosures', sub: '80–120s live QA latency · test-mode payments · dedupe queued.', chips: ['Transparent'] },
+  { num: '13', cat: 'Links', icon: 'link', big: 'Try Every Live Surface', sub: 'Direct links for judges:', span: true, links: [
     ['eventalogy.com', 'https://eventalogy.com'],
     ['3D Studio', 'https://eventalogy.com/studio/3d'],
     ['Brand Deck', 'https://eventalogy.com/brand-deck'],
@@ -701,20 +716,127 @@ const AGENT_CARD = [
   ]},
 ];
 
-const BIZ_CANVAS = [
-  { num: '01', label: 'Problem', title: '15 messy chats & upfront risk', body: 'Sourcing fragments across WhatsApp, guest changes break quotes, layouts are guessed on-site, and advances lack accountability.', cls: 'gold-top' },
-  { num: '02', label: 'Opportunity', title: 'India ↔ Dubai MICE & weddings', body: 'Massive fragmented events economy; Dubai is a premier global hub for summits, concerts & destination weddings.', cls: 'gold-top' },
-  { num: '03', label: 'Solution', title: 'One AI workspace, human-approved', body: 'Brief → live sourcing → itemized budget → 3D preview → planning-aid checks → interrupt() approval → draft RFQs.', cls: 'ink-cell span-2', chips: ['15 LangGraph nodes', '3D Event Studio', '25/50/25 milestones'] },
-  { num: '04', label: 'Today', title: 'Broken workarounds', body: 'Directories stop at phone numbers; raw chatbots guess in prose; enterprise suites focus on ticketing, not production.', cls: '' },
-  { num: '05', label: 'Audience', title: 'Two-sided market', body: 'Corporate teams, agencies, concert crews & hosts on one side; venues & production partners on the other.', cls: '' },
-  { num: '06', label: 'Persona', title: '200–1,000+ guest organizers', body: 'Event managers running multi-vendor shows & AV/venue owners handling 10–30 weekly quote requests.', cls: '' },
-  { num: '07', label: 'Edge', title: 'Hard-to-copy stack', body: 'Deterministic re-planning + engineering rules + 3D Studio + Partner Portal + open /mcp connector.', cls: 'gold-top' },
-  { num: '08', label: 'Competitors', title: 'Split across silos', body: 'Directories (static), ChatGPT/Gemini (no state or inventory), Cvent/Bizzabo (weak physical production BOM).', cls: '' },
-  { num: '09', label: 'Go-To-Market', title: 'India density → Dubai entry', body: 'Months 1–3: India pilots. Months 4–6: Dubai MICE & AED/VAT. Months 7–12: Arabic/Hindi & enterprise seats.', cls: 'gold-top', chips: ['Free 3D Studio', 'SEO catalog', 'Partner cards'] },
-  { num: '10', label: 'Revenue Model', title: 'Three engines (none claimed yet)', body: 'Model pricing across confirmed booking fee, Pro Studio SaaS & optional Partner Growth tier.', cls: 'ink-cell span-2', chips: ['Escrow commission', 'Pro SaaS seats', '~$0.015–$0.15 AI COGS'] },
-  { num: '11', label: 'Operations', title: 'Resilient & audited', body: 'OpenRouter → Gemini fallback, Cloud Run + FirestoreCheckpointer, strict Auth/IDOR guards & 262/262 Jest tests.', cls: 'span-2' },
-  { num: '12', label: 'Key Partners', title: 'Ecosystem & scale', body: 'Google Cloud/Firebase, OpenRouter/Gemini, Razorpay, Vercel, Meta APIs, regional venues & licensed UAE PSP partner.', cls: 'span-2', chips: ['Cloud Run', 'Firebase', 'OpenRouter', 'Gemini', 'Razorpay', 'Vercel'] },
-];
+document.getElementById('agentCardGrid').innerHTML = AGENT_CARD.map((c) => `
+  <div class="agent-tile ${c.span ? 'span-2' : ''} ${c.dark ? 'dark' : ''}">
+    <div class="agent-tile-head">
+      <span class="agent-icon-row">
+        <span class="agent-icon">${SVG_ICON[c.icon] || ''}</span>
+        <span class="agent-num">${escapeHtml(c.num)}</span>
+      </span>
+      <span class="agent-cat">${escapeHtml(c.cat)}</span>
+    </div>
+    <div class="agent-big">${escapeHtml(c.big)}</div>
+    <p>${escapeHtml(c.sub)}</p>
+    ${c.costBar ? `
+      <div>
+        <div class="mini-cost-bar">
+          <div style="width:18%;background:#34D399;"></div>
+          <div style="width:52%;background:#D4AF37;"></div>
+          <div style="width:30%;background:#996515;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.6);margin-top:5px;">
+          <span>Primary LLM</span><span>Fallback</span><span>Infra</span>
+        </div>
+      </div>` : ''}
+    ${c.chips ? `<div class="agent-chips">${c.chips.map((t) => `<span class="agent-chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+    ${c.links ? `<div class="link-pills">${c.links.map(([lbl, href]) => `<a class="link-pill" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} ↗</a>`).join('')}</div>` : ''}
+  </div>
+`).join('');
+
+document.getElementById('bizCanvasGrid').innerHTML = `
+  <div class="bmc-band-story">
+    <div class="bmc-cell gold-top">
+      <div class="bmc-kicker"><span>Problem</span><span>01</span></div>
+      <div class="bmc-big">15 chats &amp; advance risk</div>
+      <p>Quotes break on guest edits; layouts are guessed on-site.</p>
+      <div class="bmc-chips"><span class="bmc-chip">WhatsApp chaos</span><span class="bmc-chip">Payment risk</span></div>
+    </div>
+    <div class="bmc-cell gold-top">
+      <div class="bmc-kicker"><span>Opportunity</span><span>02</span></div>
+      <div class="bmc-big">India ↔ Dubai events</div>
+      <p>Massive fragmented MICE, concert &amp; destination-wedding spend.</p>
+      <div class="bmc-chips"><span class="bmc-chip">31,041 venues</span><span class="bmc-chip">238 cities</span></div>
+    </div>
+    <div class="bmc-cell ink-cell">
+      <div class="bmc-kicker"><span>Solution</span><span>03</span></div>
+      <div class="bmc-big">One AI workspace, human-approved</div>
+      <p>Live matches, code-computed budget, 3D preview &amp; interrupt() sign-off.</p>
+      <div class="bmc-vs">
+        <span style="color:rgba(255,255,255,0.6);">15 chats</span>
+        <span style="color:#D4AF37;">→</span>
+        <span style="color:#6EE7B7;">1 clear plan</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bmc-band-mid">
+    <div class="bmc-cell">
+      <div class="bmc-kicker"><span>Today</span><span>04</span></div>
+      <div class="bmc-big">Manual tools</div>
+      <p>Calls, PDFs &amp; spreadsheets.</p>
+    </div>
+    <div class="bmc-cell">
+      <div class="bmc-kicker"><span>Audience</span><span>05</span></div>
+      <div class="bmc-big">Two-sided</div>
+      <p>Organizers + venues &amp; crews.</p>
+    </div>
+    <div class="bmc-cell">
+      <div class="bmc-kicker"><span>Persona</span><span>06</span></div>
+      <div class="bmc-big">200–1,000+ pax</div>
+      <p>Teams handling 10–30 RFQs/wk.</p>
+    </div>
+    <div class="bmc-cell gold-top">
+      <div class="bmc-kicker"><span>Our Edge</span><span>07</span></div>
+      <div class="bmc-big">Full stack</div>
+      <p>LangGraph + 3D + Escrow + MCP.</p>
+    </div>
+    <div class="bmc-cell">
+      <div class="bmc-kicker"><span>Rivals</span><span>08</span></div>
+      <div class="bmc-big">Siloed</div>
+      <p>Directories or text-only bots.</p>
+    </div>
+  </div>
+
+  <div class="bmc-band-scale">
+    <div class="bmc-cell gold-top">
+      <div class="bmc-kicker"><span>Go-To-Market</span><span>09</span></div>
+      <div class="bmc-big">India density → Dubai</div>
+      <div class="bmc-roadmap">
+        <div class="bmc-phase"><span>India pilots &amp; SEO</span><strong>M1–3</strong></div>
+        <div class="bmc-phase"><span>Dubai MICE &amp; AED/VAT</span><strong>M4–6</strong></div>
+        <div class="bmc-phase"><span>Arabic/Hindi &amp; SaaS</span><strong>M7–12</strong></div>
+      </div>
+    </div>
+    <div class="bmc-cell ink-cell">
+      <div class="bmc-kicker"><span>Revenue Model</span><span>10</span></div>
+      <div class="bmc-big">3 engines · $0 claimed</div>
+      <p>Pilot pricing model — zero revenue claimed today.</p>
+      <div class="bmc-chips">
+        <span class="bmc-chip">Booking fee</span>
+        <span class="bmc-chip">Pro SaaS</span>
+        <span class="bmc-chip">Partner tier</span>
+      </div>
+    </div>
+    <div class="bmc-cell">
+      <div class="bmc-kicker"><span>Operations</span><span>11</span></div>
+      <div class="bmc-big">Audited &amp; fast</div>
+      <p>Fallback LLMs, IDOR guards &amp; durable state.</p>
+      <div class="bmc-chips"><span class="bmc-chip">262/262 Jest</span><span class="bmc-chip">Fail-closed</span></div>
+    </div>
+    <div class="bmc-cell">
+      <div class="bmc-kicker"><span>Partners</span><span>12</span></div>
+      <div class="bmc-big">Core stack</div>
+      <div class="bmc-chips">
+        <span class="bmc-chip">Cloud Run</span>
+        <span class="bmc-chip">Firebase</span>
+        <span class="bmc-chip">OpenRouter</span>
+        <span class="bmc-chip">Gemini</span>
+        <span class="bmc-chip">Razorpay</span>
+        <span class="bmc-chip">Vercel</span>
+      </div>
+    </div>
+  </div>
+`;
 
 const FAQS = [
   ['Is this sandbox using live AI or sample data?', 'By default it runs a clearly labelled Demo Sandbox over curated sample data so judges get instant, zero-login results. Adding OPENROUTER_API_KEY or GEMINI_API_KEY in Vercel switches summaries to live LLM calls automatically. Production Firestore holds 31,041 venues and 9,257 partners.'],
@@ -733,37 +855,7 @@ document.getElementById('marqueeTrack').innerHTML = [...PARTNER_LOGOS, ...PARTNE
   </div>
 `).join('');
 
-document.getElementById('agentCardGrid').innerHTML = AGENT_CARD.map((c) => `
-  <div class="agent-tile ${c.span ? 'span-2' : ''} ${c.dark ? 'dark' : ''}">
-    <div class="agent-tile-head">
-      <span class="agent-num">${escapeHtml(c.num)}</span>
-      <span class="agent-cat">${escapeHtml(c.cat)}</span>
-    </div>
-    <h3>${escapeHtml(c.title)}</h3>
-    <p>${escapeHtml(c.body)}</p>
-    ${c.costBar ? `
-      <div>
-        <div class="mini-cost-bar">
-          <div style="width:18%;background:#34D399;" title="Primary LLM"></div>
-          <div style="width:52%;background:#D4AF37;" title="Fallback buffer"></div>
-          <div style="width:30%;background:#996515;" title="Cloud Run + Firestore"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.58);margin-top:5px;">
-          <span>Primary LLM</span><span>Fallback</span><span>Infra</span>
-        </div>
-      </div>` : ''}
-    ${c.links ? `<div class="link-pills">${c.links.map(([lbl, href]) => `<a class="link-pill" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} ↗</a>`).join('')}</div>` : ''}
-  </div>
-`).join('');
-
-document.getElementById('bizCanvasGrid').innerHTML = BIZ_CANVAS.map((c) => `
-  <div class="bmc-cell ${escapeHtml(c.cls)}">
-    <div class="bmc-kicker"><span>${escapeHtml(c.label)}</span><span>${escapeHtml(c.num)}</span></div>
-    <h3>${escapeHtml(c.title)}</h3>
-    <p>${escapeHtml(c.body)}</p>
-    ${c.chips ? `<div class="bmc-chips">${c.chips.map((t) => `<span class="bmc-chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-  </div>
-`).join('');
+// Rendered directly above in 5-second visual layout
 document.getElementById('faqList').innerHTML = FAQS.map(([q, a], i) => `
   <div class="faq-item ${i === 0 ? 'open' : ''}">
     <button type="button" class="faq-q" aria-expanded="${i === 0}">
