@@ -704,7 +704,7 @@ const RUBRIC_ITEMS = [
     RUBRIC_ITEMS.map((item) => {
       const len = (item.pct / 100) * circ;
       const gap = 3;
-      const arc = `<circle class="rubric-seg" data-rkey="${item.key}" cx="115" cy="115" r="${r}" fill="none" stroke="${item.color}" stroke-width="24" stroke-dasharray="${(len - gap).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+      const arc = `<circle class="rubric-seg" data-rkey="${item.key}" role="button" tabindex="0" aria-label="Open proof for ${escapeHtml(item.title)} (${item.pct}%)" cx="115" cy="115" r="${r}" fill="none" stroke="${item.color}" stroke-width="24" stroke-dasharray="${(len - gap).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"><title>${escapeHtml(item.title)} (${item.pct}%) — click to view proof</title></circle>`;
       offset += len;
       return arc;
     }).join('');
@@ -720,6 +720,29 @@ const RUBRIC_ITEMS = [
       <a class="rubric-jump" href="${escapeHtml(item.href)}" ${item.ext ? 'target="_blank" rel="noopener"' : ''} ${item.tab ? `data-jump-tab="${item.tab}"` : ''}>${escapeHtml(item.cta)}${item.ext ? '' : ' ↓'}</a>
     </div>
   `).join('');
+
+  function openRubricTarget(key) {
+    const item = RUBRIC_ITEMS.find((x) => x.key === key);
+    if (!item) return;
+    setRubricFocus(key);
+    if (item.ext) {
+      window.open(item.href, '_blank', 'noopener');
+      return;
+    }
+    if (item.tab) {
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${item.tab}"]`);
+      if (targetBtn) targetBtn.click();
+    }
+    const targetEl = document.querySelector(item.href);
+    if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (item.key === 'safety') {
+      const holdBox = document.getElementById('safetyToggle');
+      if (holdBox) {
+        holdBox.checked = true;
+        runWorkflow();
+      }
+    }
+  }
 
   let activeKey = 'safety';
   function setRubricFocus(key) {
@@ -741,23 +764,42 @@ const RUBRIC_ITEMS = [
         <span style="font-family:ui-monospace,Menlo,monospace;color:#FFFFFF;">${item.pct}%</span>
       </div>
       <p style="font-size:12.5px;color:rgba(255,255,255,0.75);margin-top:6px;line-height:1.45;">${escapeHtml(item.detail)}</p>
+      <a class="rubric-spotlight-cta" id="spotlightJump" href="${escapeHtml(item.href)}" ${item.ext ? 'target="_blank" rel="noopener"' : ''}>${escapeHtml(item.cta)}${item.ext ? '' : ' →'}</a>
     `;
+    const spotLink = document.getElementById('spotlightJump');
+    if (spotLink && !item.ext) {
+      spotLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        openRubricTarget(item.key);
+      });
+    }
   }
 
   svg.querySelectorAll('.rubric-seg').forEach((seg) => {
     seg.addEventListener('mouseenter', () => setRubricFocus(seg.dataset.rkey));
-    seg.addEventListener('click', () => setRubricFocus(seg.dataset.rkey));
+    seg.addEventListener('click', () => openRubricTarget(seg.dataset.rkey));
+    seg.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRubricTarget(seg.dataset.rkey); }
+    });
   });
   cardsEl.querySelectorAll('.rubric-card').forEach((c) => {
     c.addEventListener('mouseenter', () => setRubricFocus(c.dataset.rcard));
-    c.addEventListener('click', () => setRubricFocus(c.dataset.rcard));
-    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRubricFocus(c.dataset.rcard); } });
+    c.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      openRubricTarget(c.dataset.rcard);
+    });
+    c.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRubricTarget(c.dataset.rcard); }
+    });
   });
   cardsEl.querySelectorAll('[data-jump-tab]').forEach((a) => {
     a.addEventListener('click', () => {
       const targetBtn = document.querySelector(`.tab-btn[data-tab="${a.dataset.jumpTab}"]`);
       if (targetBtn) targetBtn.click();
     });
+  });
+  document.querySelectorAll('[data-rjump]').forEach((bar) => {
+    bar.addEventListener('click', () => openRubricTarget(bar.dataset.rjump));
   });
 
   setRubricFocus(activeKey);

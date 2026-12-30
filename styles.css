@@ -525,6 +525,7 @@ textarea:focus, select:focus, input[type="number"]:focus {
 .donut-center {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 22px;
+  pointer-events: none;
 }
 .donut-center .small { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); line-height: 1.2; }
 .donut-center .big { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 800; margin-top: 2px; line-height: 1.15; }
@@ -766,14 +767,25 @@ textarea:focus, select:focus, input[type="number"]:focus {
 .rubric-donut-center {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 48px;
+  pointer-events: none;
 }
 .rubric-donut-center .big { font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 800; color: #FFFFFF; line-height: 1; }
 .rubric-donut-center .lbl { font-size: 9.5px; font-weight: 700; color: var(--accent-bright); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 6px; line-height: 1.25; max-width: 118px; }
 .rubric-seg {
   cursor: pointer;
-  transition: stroke-width 0.22s ease, opacity 0.22s ease;
+  outline: none;
+  transition: stroke-width 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
 }
+.rubric-seg:hover, .rubric-seg:focus-visible { filter: brightness(1.12); }
 .rubric-seg.dim { opacity: 0.34; }
+.rubric-spotlight-cta {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+  padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: rgba(212,175,55,0.16); border: 1px solid rgba(212,175,55,0.45);
+  color: #FDE68A !important; text-decoration: none;
+  transition: background-color 0.18s ease, transform 0.16s ease;
+}
+.rubric-spotlight-cta:hover { background: rgba(212,175,55,0.28); transform: translateX(2px); }
 .rubric-spotlight {
   border-radius: 16px; padding: 15px 16px;
   background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
@@ -894,7 +906,13 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   box-shadow: var(--shadow-card);
 }
 .rubric-bars { display: grid; gap: 11px; margin-top: 16px; }
-.rbar-row { display: grid; grid-template-columns: 200px 1fr 56px; align-items: center; gap: 14px; font-size: 12.5px; }
+.rbar-row {
+  display: grid; grid-template-columns: 200px 1fr 56px; align-items: center; gap: 14px;
+  font-size: 12.5px; width: 100%; border: 1px solid transparent; background: transparent;
+  padding: 6px 10px; margin: 0 -10px; border-radius: 10px; cursor: pointer; text-align: left; font-family: inherit;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.rbar-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(212,175,55,0.35); }
 .rbar-lbl { color: rgba(255,255,255,0.88); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rbar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; position: relative; }
 .rbar-fill {
