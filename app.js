@@ -679,36 +679,41 @@ function renderEscrowCallout(idx) {
   `;
 }
 
-// ─── Reference Tabs & FAQ Data ───
+// ─── Visual Agent Card (13) & Business Model Canvas (12) ───
 const AGENT_CARD = [
-  ['1. Defined Task', 'Plan events end-to-end: match venues & partners, check slots, build budgets, draft 3D layouts, flag safety issues, wait for approval, and prepare quote requests.'],
-  ['2. Trigger', 'Event brief or change request in the Workspace / Stud chat, WhatsApp/Instagram webhook, or external MCP call (/mcp).'],
-  ['3. Workflow', 'Orchestrator → Intake → Planning → Parallel Send[] (Venue, Vendor, Service) → Availability → Budget → Space/Engineering → Logistics → interrupt() Approval → Booking/Comms.'],
-  ['4. Tools & Integrations', 'OpenRouter (openai/gpt-4o-mini default), Google Gemini fallback, LangGraph + FirestoreCheckpointer, Firebase Auth/Firestore, OpenCV blueprint extractor, Razorpay test mode, MCP SDK.'],
-  ['5. Data Sources', 'Production Firestore user-data: 31,041 venues, 9,257 partners, 238 locations, packages, schedules & audit logs. (Sample subset used in this zero-login sandbox.)'],
-  ['6. Shape (Multi-Agent)', '15 LangGraph nodes in a hub-and-spoke + parallel fan-out graph (orchestrator + 14 specialists).'],
-  ['7. Human Approval Points', 'True LangGraph interrupt() plan approval · Curator safety hold · Quote accept/decline · Milestone payout & refund sign-off.'],
-  ['8. When Unsure or Fails', 'Auto-fallback OpenRouter → Gemini on 429/5xx · Clarifies malformed edits · Blocks unsafe plans via safety hold · Fail-closed webhooks (400).'],
-  ['9. Data Handling', 'Strict Firebase Auth, role claims (client/vendor/admin), separated Partner app, IDOR checks on RFQ/Settlement routes, scoped header-only MCP keys, immutable audit logs.'],
-  ['10. Cost Per Task (Est.)', '~$0.006–$0.012 primary LLM (gpt-4o-mini) + fallback if triggered + Cloud Run/Firestore amortized = ~$0.015–$0.15 USD blended per completed plan.'],
-  ['11. Built vs. Planned', 'Built: 15-node runtime, 40K+ DB, website, 3D Studio, /brand-deck, deployed api.eventalogy.com fixes, /mcp server, 262/262 Jest tests. Planned: sub-30s streaming & UAE rollout.'],
-  ['12. Limitations', 'Live QA runs take ~80–120s (optimizing). Test-mode payments for judging. Sample data in this sandbox. Minor duplicate categories queued for cleanup.'],
-  ['13. Links', 'eventalogy.com · eventalogy.com/studio/3d · eventalogy-brand-kit.vercel.app · 14-slide Canva Pitch Deck.'],
+  { num: '01', cat: 'Core', title: 'Defined Task', body: 'Matches venues & partners, checks slots, computes budgets, drafts 3D layouts, flags risks, waits for approval, and prepares quote requests.' },
+  { num: '02', cat: 'Trigger', title: 'How It Starts', body: 'Plain event brief or edit in the AI Workspace / Studio chat, WhatsApp/Instagram webhook, or external MCP call (/mcp).' },
+  { num: '03', cat: 'Graph', title: 'Multi-Agent Shape', body: '15 LangGraph nodes: hub-and-spoke orchestrator + 14 specialists with parallel Send[] fan-out.', dark: true },
+  { num: '04', cat: 'Tools', title: 'Models & Integrations', body: 'OpenRouter (gpt-4o-mini) → Gemini fallback, LangGraph + FirestoreCheckpointer, Firebase Auth, OpenCV extractor, Razorpay test mode, MCP SDK.', span: true },
+  { num: '05', cat: 'Data', title: 'Data Sources', body: 'Firestore user-data: 31,041 venues, 9,257 partners, 238 cities. Sample subset powers this zero-login sandbox.' },
+  { num: '06', cat: 'Safety', title: 'Human Approval Gates', body: 'LangGraph interrupt() plan approval · Curator safety hold · Quote accept/decline · Milestone payout sign-off.' },
+  { num: '07', cat: 'Resilience', title: 'When Unsure or Fails', body: 'Auto-fallback OpenRouter → Gemini on 429/5xx · Prompts clarification on malformed edits · Fail-closed webhooks (400).' },
+  { num: '08', cat: 'Security', title: 'Data Handling & Auth', body: 'Strict Firebase Auth, role claims (client/vendor/admin), separated Partner app, IDOR guards, scoped MCP keys, audit logs.' },
+  { num: '09', cat: 'Workflow', title: 'Re-Planning Logic', body: 'Changing guests, city, or budget automatically invalidates stale search → budget → approval nodes and re-runs only affected steps.' },
+  { num: '10', cat: 'Economics', title: 'Cost Per Task (Est.)', body: 'Primary LLM ~$0.006–$0.012 · Blended incl. fallback, Cloud Run & Firestore: ~$0.015–$0.15 USD per completed plan.', dark: true, costBar: true },
+  { num: '11', cat: 'Status', title: 'Built vs. Planned', body: 'Built: 15-node runtime, 40K+ DB, 3D Studio, /brand-deck, deployed api.eventalogy.com, 262/262 Jest tests. Next: streaming speed & UAE rollout.' },
+  { num: '12', cat: 'Honesty', title: 'Disclosed Limits', body: 'Live QA runs ~80–120s (optimising). Test-mode payments for judging. Sample data in sandbox. Minor category dedupe queued.' },
+  { num: '13', cat: 'Links', title: 'Verified Live Links', body: 'Open every surface directly:', span: true, links: [
+    ['eventalogy.com', 'https://eventalogy.com'],
+    ['3D Studio', 'https://eventalogy.com/studio/3d'],
+    ['Brand Deck', 'https://eventalogy.com/brand-deck'],
+    ['Canva Pitch Deck', 'https://www.canva.com/d/Tt8aBx0_CgeE_GR'],
+  ]},
 ];
 
 const BIZ_CANVAS = [
-  ['1. Problem', 'Event planning still breaks across 15 chats, stale quotes when guest counts change, on-site layout surprises, and upfront cash advance risk.'],
-  ['2. Market Opportunity', 'Large fragmented weddings, concerts & corporate MICE economy across India and the Dubai/UAE destination-event corridor.'],
-  ['3. Solution', 'One workspace turning a plain brief into matched venues/partners, itemized budgets, 3D preview, planning checks, and human-approved quote requests.'],
-  ['4. Current Solutions', 'Listing sites stop at phone numbers; generic chatbots invent options without real inventory; enterprise tools focus on registration, not production.'],
-  ['5. Target Audience', 'Corporate event teams, agencies, concert producers, families/hosts, venues, and production partners.'],
-  ['6. Ideal Persona', 'Event manager running 200–1,000+ guest multi-vendor events, and venue/AV owners handling 10–30 weekly quote requests.'],
-  ['7. Differentiators', '15-node LangGraph re-planning + deterministic budget/layout rules + 3D Studio + separated Partner app + open MCP server.'],
-  ['8. Competitors', 'Listing directories (static), raw ChatGPT/Gemini (prose only), legacy enterprise ops (registration focus, weak production BOM).'],
-  ['9. Go-To-Market', 'India density first (free 3D Studio, partner share cards, SEO), expanding to Dubai/UAE destination weddings & MICE in Months 4–6.'],
-  ['10. Commercial Model', 'Booking/escrow fee + Pro Studio/Enterprise SaaS + optional Partner Growth tier. (Pilot model — zero revenue claimed today.)'],
-  ['11. Operational Model', 'OpenRouter → Gemini fallback, Cloud Run + FirestoreCheckpointer, strict Auth/IDOR guards, 262/262 Jest tests.'],
-  ['12. Partners & Scale', 'Google Cloud/Firebase, OpenRouter/Gemini, Razorpay, Vercel, Meta APIs, regional venues & UAE licensed PSP partner.'],
+  { num: '01', label: 'Problem', title: '15 messy chats & upfront risk', body: 'Sourcing fragments across WhatsApp, guest changes break quotes, layouts are guessed on-site, and advances lack accountability.', cls: 'gold-top' },
+  { num: '02', label: 'Opportunity', title: 'India ↔ Dubai MICE & weddings', body: 'Massive fragmented events economy; Dubai is a premier global hub for summits, concerts & destination weddings.', cls: 'gold-top' },
+  { num: '03', label: 'Solution', title: 'One AI workspace, human-approved', body: 'Brief → live sourcing → itemized budget → 3D preview → planning-aid checks → interrupt() approval → draft RFQs.', cls: 'ink-cell span-2', chips: ['15 LangGraph nodes', '3D Event Studio', '25/50/25 milestones'] },
+  { num: '04', label: 'Today', title: 'Broken workarounds', body: 'Directories stop at phone numbers; raw chatbots guess in prose; enterprise suites focus on ticketing, not production.', cls: '' },
+  { num: '05', label: 'Audience', title: 'Two-sided market', body: 'Corporate teams, agencies, concert crews & hosts on one side; venues & production partners on the other.', cls: '' },
+  { num: '06', label: 'Persona', title: '200–1,000+ guest organizers', body: 'Event managers running multi-vendor shows & AV/venue owners handling 10–30 weekly quote requests.', cls: '' },
+  { num: '07', label: 'Edge', title: 'Hard-to-copy stack', body: 'Deterministic re-planning + engineering rules + 3D Studio + Partner Portal + open /mcp connector.', cls: 'gold-top' },
+  { num: '08', label: 'Competitors', title: 'Split across silos', body: 'Directories (static), ChatGPT/Gemini (no state or inventory), Cvent/Bizzabo (weak physical production BOM).', cls: '' },
+  { num: '09', label: 'Go-To-Market', title: 'India density → Dubai entry', body: 'Months 1–3: India pilots. Months 4–6: Dubai MICE & AED/VAT. Months 7–12: Arabic/Hindi & enterprise seats.', cls: 'gold-top', chips: ['Free 3D Studio', 'SEO catalog', 'Partner cards'] },
+  { num: '10', label: 'Revenue Model', title: 'Three engines (none claimed yet)', body: 'Model pricing across confirmed booking fee, Pro Studio SaaS & optional Partner Growth tier.', cls: 'ink-cell span-2', chips: ['Escrow commission', 'Pro SaaS seats', '~$0.015–$0.15 AI COGS'] },
+  { num: '11', label: 'Operations', title: 'Resilient & audited', body: 'OpenRouter → Gemini fallback, Cloud Run + FirestoreCheckpointer, strict Auth/IDOR guards & 262/262 Jest tests.', cls: 'span-2' },
+  { num: '12', label: 'Key Partners', title: 'Ecosystem & scale', body: 'Google Cloud/Firebase, OpenRouter/Gemini, Razorpay, Vercel, Meta APIs, regional venues & licensed UAE PSP partner.', cls: 'span-2', chips: ['Cloud Run', 'Firebase', 'OpenRouter', 'Gemini', 'Razorpay', 'Vercel'] },
 ];
 
 const FAQS = [
@@ -728,8 +733,37 @@ document.getElementById('marqueeTrack').innerHTML = [...PARTNER_LOGOS, ...PARTNE
   </div>
 `).join('');
 
-document.getElementById('agentCardGrid').innerHTML = AGENT_CARD.map(([t, d]) => `<div class="ref-card"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(d)}</p></div>`).join('');
-document.getElementById('bizCanvasGrid').innerHTML = BIZ_CANVAS.map(([t, d]) => `<div class="ref-card"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(d)}</p></div>`).join('');
+document.getElementById('agentCardGrid').innerHTML = AGENT_CARD.map((c) => `
+  <div class="agent-tile ${c.span ? 'span-2' : ''} ${c.dark ? 'dark' : ''}">
+    <div class="agent-tile-head">
+      <span class="agent-num">${escapeHtml(c.num)}</span>
+      <span class="agent-cat">${escapeHtml(c.cat)}</span>
+    </div>
+    <h3>${escapeHtml(c.title)}</h3>
+    <p>${escapeHtml(c.body)}</p>
+    ${c.costBar ? `
+      <div>
+        <div class="mini-cost-bar">
+          <div style="width:18%;background:#34D399;" title="Primary LLM"></div>
+          <div style="width:52%;background:#D4AF37;" title="Fallback buffer"></div>
+          <div style="width:30%;background:#996515;" title="Cloud Run + Firestore"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.58);margin-top:5px;">
+          <span>Primary LLM</span><span>Fallback</span><span>Infra</span>
+        </div>
+      </div>` : ''}
+    ${c.links ? `<div class="link-pills">${c.links.map(([lbl, href]) => `<a class="link-pill" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(lbl)} ↗</a>`).join('')}</div>` : ''}
+  </div>
+`).join('');
+
+document.getElementById('bizCanvasGrid').innerHTML = BIZ_CANVAS.map((c) => `
+  <div class="bmc-cell ${escapeHtml(c.cls)}">
+    <div class="bmc-kicker"><span>${escapeHtml(c.label)}</span><span>${escapeHtml(c.num)}</span></div>
+    <h3>${escapeHtml(c.title)}</h3>
+    <p>${escapeHtml(c.body)}</p>
+    ${c.chips ? `<div class="bmc-chips">${c.chips.map((t) => `<span class="bmc-chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+  </div>
+`).join('');
 document.getElementById('faqList').innerHTML = FAQS.map(([q, a], i) => `
   <div class="faq-item ${i === 0 ? 'open' : ''}">
     <button type="button" class="faq-q" aria-expanded="${i === 0}">
@@ -1025,6 +1059,18 @@ document.querySelectorAll('.view-switch button').forEach((btn) => {
     if (lastResponse) renderResult(lastResponse, 99);
   });
 });
+function moveDetailsPill(activeBtn) {
+  const pill = document.getElementById('detailsTabPill');
+  if (!pill || !activeBtn) return;
+  pill.style.width = `${activeBtn.offsetWidth}px`;
+  pill.style.transform = `translateX(${activeBtn.offsetLeft - 5}px)`;
+}
+const initialDetailBtn = document.querySelector('.tab-btn.active');
+if (initialDetailBtn) {
+  requestAnimationFrame(() => moveDetailsPill(initialDetailBtn));
+  window.addEventListener('resize', () => moveDetailsPill(document.querySelector('.tab-btn.active')), { passive: true });
+}
+
 document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach((x) => {
@@ -1034,8 +1080,9 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
     document.querySelectorAll('.tab-pane').forEach((x) => x.classList.remove('active'));
     btn.classList.add('active');
     btn.setAttribute('aria-selected', 'true');
-    document.getElementById(btn.dataset.tab).classList.add('active');
+    moveDetailsPill(btn);
     const pane = document.getElementById(btn.dataset.tab);
+    pane.classList.add('active');
     pane.classList.remove('soft-fade');
     void pane.offsetWidth;
     pane.classList.add('soft-fade');

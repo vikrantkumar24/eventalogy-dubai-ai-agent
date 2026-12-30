@@ -450,43 +450,131 @@
         <p class="lead">Built vs. planned scope, 13-prompt Agent Card, and 12-section Business Canvas.</p>
 
         <div class="tabs" role="tablist" aria-label="Judge documentation tabs">
+          <span id="detailsTabPill" class="tabs-pill" aria-hidden="true"></span>
           <button type="button" class="tab-btn active" data-tab="built-vs-next" role="tab" aria-selected="true">Built vs. Planned</button>
           <button type="button" class="tab-btn" data-tab="agent-card" role="tab" aria-selected="false">Agent Card (13)</button>
           <button type="button" class="tab-btn" data-tab="biz-canvas" role="tab" aria-selected="false">Business Canvas (12)</button>
         </div>
 
+        <!-- TAB 1: VISUAL BUILT VS PLANNED DASHBOARD -->
         <div id="built-vs-next" class="tab-pane active">
-          <div class="grid-2">
-            <div class="ref-card">
-              <h3>✅ Live &amp; Working Today</h3>
-              <p style="margin-top:8px;">
-                • 15-node LangGraph runtime &amp; <code>FirestoreCheckpointer</code><br />
-                • True <code>interrupt()</code> approval gate &amp; curator safety hold<br />
-                • 31,041 venues / 9,257 partners / 238 cities in Firestore DB<br />
-                • Live <code>eventalogy.com</code>, 3D Studio (<code>/studio/3d</code>) &amp; <code>/brand-deck</code><br />
-                • Deployed <code>api.eventalogy.com</code> security &amp; Partner signup fixes<br />
-                • Open MCP Server (<code>/mcp</code>) &amp; <code>262/262</code> passing Jest tests
-              </p>
+          <div class="kpi-row">
+            <div class="kpi-tile">
+              <div class="kpi-top"><span class="kpi-val">15 / 15</span><span class="micro-tag soft">Nodes</span></div>
+              <div class="kpi-lbl">LangGraph runtime built</div>
+              <div class="kpi-track"><div class="kpi-fill" style="width:100%;"></div></div>
             </div>
-            <div class="ref-card">
-              <h3>Honest Limitations &amp; Roadmap</h3>
-              <p style="margin-top:8px;">
-                • <strong>Sandbox data:</strong> Zero-login demo uses sample inventory; production DB holds 40K+ listings.<br />
-                • <strong>Payments:</strong> Checkout &amp; 25/50/25 milestones run in <strong>test mode</strong> for judging.<br />
-                • <strong>Latency:</strong> Full live runs take ~80–120s in QA; streaming optimization is next.<br />
-                • <strong>Catalog hygiene:</strong> Minor duplicate category names queued for cleanup.<br />
-                • <strong>UAE rollout:</strong> AED/VAT localization, Arabic intake &amp; licensed UAE PSP planned post-pilot.
-              </p>
+            <div class="kpi-tile">
+              <div class="kpi-top"><span class="kpi-val">262 / 262</span><span class="micro-tag soft">Jest</span></div>
+              <div class="kpi-lbl">Backend tests passing</div>
+              <div class="kpi-track"><div class="kpi-fill green" style="width:100%;"></div></div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-top"><span class="kpi-val">40,298</span><span class="micro-tag soft">Live DB</span></div>
+              <div class="kpi-lbl">Venues &amp; partners indexed</div>
+              <div class="kpi-track"><div class="kpi-fill" style="width:100%;"></div></div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-top"><span class="kpi-val">#6 – #14</span><span class="micro-tag soft">Merged</span></div>
+              <div class="kpi-lbl">QA, security &amp; brand PRs live</div>
+              <div class="kpi-track"><div class="kpi-fill green" style="width:100%;"></div></div>
+            </div>
+          </div>
+
+          <div class="bvp-split">
+            <div class="bvp-panel bvp-panel-ink ink-panel">
+              <div class="bvp-head">
+                <div>
+                  <div class="kicker" style="color:#6EE7B7;">Production Status</div>
+                  <h3 style="font-size:20px;color:#FFFFFF;margin-top:4px;">Live &amp; Working Today</h3>
+                </div>
+                <span class="micro-tag live">● Operational</span>
+              </div>
+              <div class="bvp-list">
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot"></span><div><div class="bvp-title">15-Node LangGraph + Checkpointer</div><div class="bvp-sub">Durable state in Firestore with parallel <code>Send[]</code> search</div></div></div>
+                  <span class="micro-tag live">LIVE</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot"></span><div><div class="bvp-title">Human Approval Gate &amp; Safety Hold</div><div class="bvp-sub">True <code>interrupt()</code> pause + curator oversight</div></div></div>
+                  <span class="micro-tag gold">GUARDED</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot"></span><div><div class="bvp-title">Website, 3D Studio &amp; Brand Deck</div><div class="bvp-sub"><code>eventalogy.com</code> · <code>/studio/3d</code> · <code>/brand-deck</code></div></div></div>
+                  <span class="micro-tag live">200 OK</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot"></span><div><div class="bvp-title">Hardened Backend &amp; Partner Signup</div><div class="bvp-sub"><code>api.eventalogy.com</code> fixes live (22 categories, metrics 503)</div></div></div>
+                  <span class="micro-tag live">DEPLOYED</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot"></span><div><div class="bvp-title">Open MCP Server &amp; Test Suite</div><div class="bvp-sub">Scoped <code>/mcp</code> keys · 20/20 backend Jest suites</div></div></div>
+                  <span class="micro-tag gold">262/262</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bvp-panel bvp-panel-light">
+              <div class="bvp-head">
+                <div>
+                  <div class="kicker">Transparency</div>
+                  <h3 style="font-size:20px;color:var(--text);margin-top:4px;">Honest Limits &amp; Next Phase</h3>
+                </div>
+                <span class="micro-tag warn">Disclosed</span>
+              </div>
+              <div class="bvp-list">
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Sandbox Uses Sample Data</div><div class="bvp-sub">Zero-login demo avoids auth walls; real DB holds 40K+ listings</div></div></div>
+                  <span class="micro-tag warn">Sample</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Payments &amp; Escrow Milestones</div><div class="bvp-sub">Checkout runs strictly in test mode during competition judging</div></div></div>
+                  <span class="micro-tag warn">Test mode</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Live Planner Latency</div><div class="bvp-sub">Full Cloud Run runs take ~80–120s in QA; streaming is next</div></div></div>
+                  <span class="micro-tag soft">Next</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Catalog Category Cleanup</div><div class="bvp-sub">Minor duplicate category labels queued for deduplication</div></div></div>
+                  <span class="micro-tag soft">Queued</span>
+                </div>
+                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Dubai / UAE Localization</div><div class="bvp-sub">AED/VAT invoicing, Arabic intake &amp; licensed UAE PSP</div></div></div>
+                  <span class="micro-tag soft">Phase 2</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
+        <!-- TAB 2: VISUAL AGENT CARD (Flow Diagram + Bento Grid) -->
         <div id="agent-card" class="tab-pane">
-          <div id="agentCardGrid" class="grid-2" style="gap:16px;"></div>
+          <div class="agent-flow-strip">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div class="kicker" style="color:var(--accent-bright);">How the 15-node workflow executes</div>
+              <span class="micro-tag gold">Hub-and-Spoke · Parallel Send[]</span>
+            </div>
+            <div class="flow-nodes">
+              <span class="flow-node">1. Brief Trigger</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">2. Orchestrator</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node gold">3. Venue · Vendor · Service (Parallel)</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">4. Budget &amp; Layout</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node gold">5. ⏸ interrupt() Gate</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node green">6. Draft RFQs &amp; Comms</span>
+            </div>
+          </div>
+          <div id="agentCardGrid" class="agent-bento"></div>
         </div>
 
+        <!-- TAB 3: VISUAL BUSINESS MODEL CANVAS GRID -->
         <div id="biz-canvas" class="tab-pane">
-          <div id="bizCanvasGrid" class="grid-2" style="gap:16px;"></div>
+          <div id="bizCanvasGrid" class="bmc-grid"></div>
         </div>
       </div>
     </section>
