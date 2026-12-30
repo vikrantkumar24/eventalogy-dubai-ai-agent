@@ -765,10 +765,10 @@ textarea:focus, select:focus, input[type="number"]:focus {
 .rubric-donut-wrap { position: relative; width: 230px; height: 230px; margin: 4px auto 0; }
 .rubric-donut-center {
   position: absolute; inset: 0; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center; padding: 34px;
+  align-items: center; justify-content: center; text-align: center; padding: 48px;
 }
-.rubric-donut-center .big { font-family: 'Sora', sans-serif; font-size: 38px; font-weight: 800; color: #FFFFFF; line-height: 1; }
-.rubric-donut-center .lbl { font-size: 11px; font-weight: 700; color: var(--accent-bright); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; line-height: 1.25; }
+.rubric-donut-center .big { font-family: 'Sora', sans-serif; font-size: 32px; font-weight: 800; color: #FFFFFF; line-height: 1; }
+.rubric-donut-center .lbl { font-size: 9.5px; font-weight: 700; color: var(--accent-bright); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 6px; line-height: 1.25; max-width: 118px; }
 .rubric-seg {
   cursor: pointer;
   transition: stroke-width 0.22s ease, opacity 0.22s ease;
