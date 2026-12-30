@@ -240,15 +240,15 @@ async function callAgent(prompt, overrides = {}, simulateSafetyHold = false, inv
 
 function buildDonutSvg(items, contingencyInr, totalInr) {
   const segments = [
-    ...items.map((x) => ({ label: x.shortLabel || x.label, amountInr: x.amountInr, color: x.color || '#996515' })),
-    { label: 'Buffer (8%)', amountInr: contingencyInr, color: '#059669' },
+    ...items.map((x) => ({ key: x.key, label: x.shortLabel || x.label, amountInr: x.amountInr, color: x.color || '#996515' })),
+    { key: 'contingency', label: 'Buffer (8%)', amountInr: contingencyInr, color: '#059669' },
   ];
   const r = 71;
   const circ = 2 * Math.PI * r;
   let offset = 0;
   const circles = segments.map((s) => {
     const len = totalInr > 0 ? (s.amountInr / totalInr) * circ : 0;
-    const svg = `<circle cx="94" cy="94" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+    const svg = `<circle class="donut-seg" data-slice="${escapeHtml(s.key)}" data-label="${escapeHtml(s.label)}" data-amt="${escapeHtml(fmtShort(s.amountInr))}" data-pct="${totalInr > 0 ? Math.round((s.amountInr / totalInr) * 100) : 0}" cx="94" cy="94" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" data-final-offset="${(-offset).toFixed(2)}" stroke-dashoffset="${circ.toFixed(2)}" />`;
     offset += len;
     return svg;
   }).join('');
@@ -260,9 +260,9 @@ function buildDonutSvg(items, contingencyInr, totalInr) {
         ${circles}
       </svg>
       <div class="donut-center">
-        <span class="small">Est. total</span>
-        <span class="big">${escapeHtml(fmtShort(totalInr))}</span>
-        <span style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${currentCurrency}</span>
+        <span id="donutLbl" class="small">Est. total</span>
+        <span id="donutVal" class="big">${escapeHtml(fmtShort(totalInr))}</span>
+        <span id="donutSub" style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${currentCurrency}</span>
       </div>
     </div>
   `;
@@ -356,7 +356,7 @@ function renderResult(resp, showStepsCount = 99) {
     `;
   } else {
     const budgetRows = p.budget.lineItems.map((li) => `
-      <div class="budget-row">
+      <div class="budget-row interactive" data-slice-row="${escapeHtml(li.key)}">
         <span class="dot-lbl"><span class="color-dot" style="background:${escapeHtml(li.color || '#996515')};"></span><span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(li.label)}</span></span>
         <strong style="white-space:nowrap;">${escapeHtml(fmtMoney(li.amountInr))}</strong>
       </div>
@@ -394,7 +394,7 @@ function renderResult(resp, showStepsCount = 99) {
         <div>
           <div class="kicker" style="font-size:10px;margin-bottom:6px;">Itemized estimate (${currentCurrency})</div>
           ${budgetRows}
-          <div class="budget-row">
+          <div class="budget-row interactive" data-slice-row="contingency">
             <span class="dot-lbl"><span class="color-dot" style="background:#059669;"></span>Contingency buffer (8%)</span>
             <strong>${escapeHtml(fmtMoney(p.budget.contingencyInr))}</strong>
           </div>
@@ -435,6 +435,44 @@ function renderResult(resp, showStepsCount = 99) {
         Sample demo data only — confirm real availability, pricing, and safety requirements before paying any advance.
       </p>
     `;
+  }
+
+  // Animate SVG donut arc draw-in + wire hover slice interactivity (matching eventalogy.com EventVisuals)
+  const donutSegs = Array.from(document.querySelectorAll('.donut-seg'));
+  const sliceRows = Array.from(document.querySelectorAll('[data-slice-row]'));
+  const donutLbl = document.getElementById('donutLbl');
+  const donutVal = document.getElementById('donutVal');
+  const donutSub = document.getElementById('donutSub');
+  if (donutSegs.length) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      donutSegs.forEach((seg) => { seg.style.strokeDashoffset = seg.dataset.finalOffset; });
+    }));
+    const setActiveSlice = (key) => {
+      donutSegs.forEach((seg) => {
+        const hit = seg.dataset.slice === key;
+        seg.setAttribute('stroke-width', hit ? '24' : '18');
+        seg.classList.toggle('dim', Boolean(key) && !hit);
+        if (hit && donutLbl && donutVal && donutSub) {
+          donutLbl.textContent = `${seg.dataset.pct}% share`;
+          donutVal.textContent = seg.dataset.amt;
+          donutSub.textContent = seg.dataset.label;
+        }
+      });
+      sliceRows.forEach((row) => row.classList.toggle('active', Boolean(key) && row.dataset.sliceRow === key));
+      if (!key && donutLbl && donutVal && donutSub) {
+        donutLbl.textContent = 'Est. total';
+        donutVal.textContent = fmtShort(p.budget.totalInr);
+        donutSub.textContent = currentCurrency;
+      }
+    };
+    donutSegs.forEach((seg) => {
+      seg.addEventListener('mouseenter', () => setActiveSlice(seg.dataset.slice));
+      seg.addEventListener('mouseleave', () => setActiveSlice(null));
+    });
+    sliceRows.forEach((row) => {
+      row.addEventListener('mouseenter', () => setActiveSlice(row.dataset.sliceRow));
+      row.addEventListener('mouseleave', () => setActiveSlice(null));
+    });
   }
 
   // Bind dynamic buttons cleanly (no inline onclick globals needed)
@@ -521,6 +559,9 @@ function renderHeroPreview(tab) {
   stage.classList.remove('soft-fade');
   void stage.offsetWidth;
   stage.classList.add('soft-fade');
+  const tabIdx = Math.max(0, PREVIEW_ORDER.indexOf(tab));
+  const pill = document.getElementById('studioTabPill');
+  if (pill) pill.style.transform = `translateX(${tabIdx * 100}%)`;
   document.querySelectorAll('.studio-tabs button').forEach((b) => {
     const active = b.dataset.preview === tab;
     b.classList.toggle('active', active);
@@ -554,10 +595,10 @@ function renderHeroPreview(tab) {
       ['Catering & hospitality', 28, '#FFFFFF'],
       ['Stage, audio & LED', 24, '#C59B27'],
       ['Buffer & contingency', 8, '#34D399'],
-    ].map(([lbl, pct, col]) => `
+    ].map(([lbl, pct, col], i) => `
       <div class="mini-bar-row">
         <div class="top"><span>${lbl}</span><span>${pct}%</span></div>
-        <div class="mini-track"><div class="mini-fill" style="width:${pct}%;background:${col};"></div></div>
+        <div class="mini-track"><div class="mini-fill" style="--target-w:${pct}%;--bar-delay:${(i * 0.08).toFixed(2)}s;background:${col};"></div></div>
       </div>`).join('') + `<p style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:8px;">Milestones: 25% booking · 50% production · 25% event day</p>`;
   }
 }
@@ -573,17 +614,19 @@ const TIMELINE = [
 let ganttIdx = 0;
 
 function renderGantt() {
-  document.getElementById('ganttList').innerHTML = TIMELINE.map((t, i) => `
+  const listEl = document.getElementById('ganttList');
+  listEl.innerHTML = TIMELINE.map((t, i) => `
     <button type="button" class="gantt-row ${i === ganttIdx ? 'active' : ''}" data-gantt="${i}">
       <div>
         <div class="gantt-phase-num">${t.num}</div>
         <div class="gantt-title">${t.title}</div>
       </div>
       <div class="gantt-track">
-        <div class="gantt-bar" style="left:${t.start}%;width:${t.width}%;">${t.owner}</div>
+        <div class="gantt-bar" style="left:${t.start}%;width:${t.width}%;--gantt-delay:${(i * 0.08).toFixed(2)}s;">${t.owner}</div>
       </div>
     </button>
   `).join('');
+  if (listEl.classList.contains('in-view')) listEl.classList.add('gantt-ready');
   const cur = TIMELINE[ganttIdx];
   const ganttDetail = document.getElementById('ganttDetail');
   ganttDetail.classList.remove('soft-fade');
@@ -608,7 +651,21 @@ const ESCROW_NODES = [
 ];
 
 function renderEscrowCallout(idx) {
-  const n = ESCROW_NODES[idx] || ESCROW_NODES[1];
+  document.querySelectorAll('.escrow-node').forEach((g) => {
+    const active = Number(g.dataset.idx) === idx;
+    const rings = g.querySelectorAll('circle');
+    const txt = g.querySelector('text');
+    if (rings[0]) {
+      rings[0].setAttribute('r', active ? '11' : '7');
+      rings[0].setAttribute('fill', active ? 'rgba(212,175,55,0.32)' : 'rgba(255,255,255,0.08)');
+    }
+    if (rings[1]) rings[1].setAttribute('fill', active ? '#D4AF37' : '#FFFFFF');
+    if (txt) {
+      txt.setAttribute('fill', active ? '#D4AF37' : 'rgba(255,255,255,0.58)');
+      txt.setAttribute('font-weight', active ? '700' : '500');
+    }
+  });
+  const n = ESCROW_NODES[idx] ?? ESCROW_NODES[1];
   const callout = document.getElementById('escrowCallout');
   callout.classList.remove('soft-fade');
   void callout.offsetWidth;
@@ -745,20 +802,41 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && eventModal.classList.contains('open')) closeEventModal();
 });
 
-// Lightweight scroll-reveal (IntersectionObserver, runs once, zero dependencies)
+// Lightweight scroll-reveal + CountUpNumber + Gantt grow-in (matches eventalogy.com MotionPrimitives)
+function animateCountUp(el) {
+  const target = Number(el.dataset.countup);
+  if (!Number.isFinite(target) || target <= 0 || el.dataset.counted) return;
+  el.dataset.counted = '1';
+  const duration = 1150;
+  const start = performance.now();
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / duration);
+    el.textContent = Math.round(target * easeOut(p)).toLocaleString('en-IN');
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 const revealEls = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if ('IntersectionObserver' in window && !reducedMotion) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('in-view');
+        if (entry.target.id === 'ganttList') entry.target.classList.add('gantt-ready');
+        entry.target.querySelectorAll('[data-countup]').forEach(animateCountUp);
         io.unobserve(entry.target);
       }
     });
   }, { threshold: 0.14 });
   revealEls.forEach((el) => io.observe(el));
 } else {
-  revealEls.forEach((el) => el.classList.add('in-view'));
+  revealEls.forEach((el) => {
+    el.classList.add('in-view');
+    if (el.id === 'ganttList') el.classList.add('gantt-ready');
+  });
 }
 
 // Wire Hero Studio Preview

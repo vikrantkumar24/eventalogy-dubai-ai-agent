@@ -57,21 +57,21 @@
       <div class="container">
         <div class="hero-grid">
           <div>
-            <div class="eyebrow-pill"><span class="eyebrow-dot"></span> Create AI Agents Championship · Dubai 2027</div>
-            <h1>
+            <div class="eyebrow-pill hero-stagger-1"><span class="eyebrow-dot"></span> Create AI Agents Championship · Dubai 2027</div>
+            <h1 class="hero-stagger-2">
               Your whole event,<br />
               <span class="gradient-text">planned by AI before you approve.</span>
             </h1>
-            <p class="hero-sub">
+            <p class="hero-sub hero-stagger-3">
               One simple workspace for weddings, corporate summits, and live shows. Share a brief —
               Eventalogy matches venues and partners, splits the budget, checks layout risks, and
               <strong>pauses for your sign-off</strong> before sending any quote request.
             </p>
-            <div class="hero-ctas">
+            <div class="hero-ctas hero-stagger-4">
               <a class="btn btn-cta" href="#demo">Try live AI sandbox →</a>
               <a class="btn btn-outline" href="https://www.canva.com/d/-WdyLWksrLpDjVK" target="_blank" rel="noopener">Open 14-slide pitch deck</a>
             </div>
-            <div class="hero-checks">
+            <div class="hero-checks hero-stagger-4">
               <span><strong class="check-icon">✓</strong> Zero login sandbox</span>
               <span><strong class="check-icon">✓</strong> 25/50/25 milestone plan</span>
               <span><strong class="check-icon">✓</strong> Layout checks (planning aid)</span>
@@ -80,7 +80,7 @@
           </div>
 
           <!-- Ink Studio Preview Card (exact eventalogy.com visual anchor) -->
-          <div class="studio-frame">
+          <div class="studio-frame hero-card-in">
             <div class="studio-ink ink-panel">
               <div class="tech-grid-dark" style="position:absolute;inset:0;opacity:0.45;pointer-events:none;"></div>
               <div class="studio-head">
@@ -102,6 +102,7 @@
               </div>
 
               <div class="studio-tabs" role="tablist" aria-label="Preview tabs">
+                <span id="studioTabPill" class="studio-tab-pill" aria-hidden="true"></span>
                 <button type="button" data-preview="plan" class="active" role="tab" aria-selected="true">Event plan</button>
                 <button type="button" data-preview="matches" role="tab" aria-selected="false">Matches</button>
                 <button type="button" data-preview="budget" role="tab" aria-selected="false">Budget</button>
@@ -111,19 +112,19 @@
           </div>
         </div>
 
-        <!-- Clean 4-Stat Strip (real production DB facts) -->
-        <div class="stats-strip" aria-label="Live catalog statistics">
+        <!-- Clean 4-Stat Strip (rolling CountUpNumber matching eventalogy.com) -->
+        <div class="stats-strip reveal" aria-label="Live catalog statistics">
           <div class="stat-item">
             <div class="stat-icon">🏛</div>
-            <div><div class="stat-val">31,041</div><div class="stat-lbl">Venues in production DB</div></div>
+            <div><div class="stat-val" data-countup="31041">31,041</div><div class="stat-lbl">Venues in production DB</div></div>
           </div>
           <div class="stat-item">
             <div class="stat-icon">🤝</div>
-            <div><div class="stat-val">9,257</div><div class="stat-lbl">Production partners listed</div></div>
+            <div><div class="stat-val" data-countup="9257">9,257</div><div class="stat-lbl">Production partners listed</div></div>
           </div>
           <div class="stat-item">
             <div class="stat-icon">📍</div>
-            <div><div class="stat-val">238</div><div class="stat-lbl">Cities &amp; regions</div></div>
+            <div><div class="stat-val" data-countup="238">238</div><div class="stat-lbl">Cities &amp; regions</div></div>
           </div>
           <div class="stat-item">
             <div class="stat-icon">🛡</div>
@@ -151,7 +152,7 @@
         <h2 class="h2">Try the AI planner in 10 seconds</h2>
         <p class="lead">Pick a Dubai or India example below (or write your own). Change guest count mid-run to see it re-plan automatically, toggle a safety hold, and approve when ready.</p>
 
-        <div class="demo-shell">
+        <div class="demo-shell reveal">
           <div class="demo-topbar">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <strong style="font-size:14px;">Eventalogy Agent Workspace</strong>
@@ -236,11 +237,17 @@
         <p class="lead">Generic chatbots only write suggestions. Directories stop at phone numbers. Eventalogy plans the whole event step-by-step and waits for your sign-off.</p>
 
         <div class="grid-2" style="margin-top:48px;gap:48px 56px;">
-          <div class="pillar">
+          <div class="pillar reveal">
             <div>
               <div class="pillar-icon">📊</div>
               <h3>Plan &amp; budget in minutes</h3>
               <p>Enter date, city, guest count, and target budget. Get a matched venue, itemized costs, and an 8% buffer — calculated by code, never guessed by an LLM.</p>
+              <div class="pillar-bar-track" aria-hidden="true">
+                <div class="pillar-bar-seg" style="--seg-w:42%;--seg-delay:0.08s;background:#C59B27;"></div>
+                <div class="pillar-bar-seg" style="--seg-w:26%;--seg-delay:0.2s;background:#D4AF37;"></div>
+                <div class="pillar-bar-seg" style="--seg-w:22%;--seg-delay:0.32s;background:#B8860B;"></div>
+                <div class="pillar-bar-seg" style="--seg-w:10%;--seg-delay:0.44s;background:#059669;"></div>
+              </div>
             </div>
             <div class="pillar-tags">
               <span class="soft-chip">Deterministic math</span>
@@ -248,7 +255,7 @@
             </div>
           </div>
 
-          <div class="pillar">
+          <div class="pillar reveal" style="transition-delay:60ms;">
             <div>
               <div class="pillar-icon green">🏛</div>
               <h3>Venues &amp; partners in one place</h3>
@@ -260,7 +267,7 @@
             </div>
           </div>
 
-          <div class="pillar">
+          <div class="pillar reveal" style="transition-delay:120ms;">
             <div>
               <div class="pillar-icon">🔒</div>
               <h3>Pay by clear milestones</h3>
@@ -272,7 +279,7 @@
             </div>
           </div>
 
-          <div class="pillar">
+          <div class="pillar reveal" style="transition-delay:180ms;">
             <div>
               <div class="pillar-icon green">✓</div>
               <h3>Safety checks &amp; human control</h3>
@@ -300,12 +307,12 @@
 
         <div class="timeline-layout">
           <div>
-            <div id="ganttList"></div>
+            <div id="ganttList" class="reveal"></div>
             <div id="ganttDetail" class="gantt-detail ink-panel"></div>
           </div>
 
-          <!-- Escrow Protection Curve (direct match to eventalogy.com EventVisuals) -->
-          <div class="escrow-panel ink-panel">
+          <!-- Escrow Protection Curve (pathLength draw-in matching eventalogy.com EventVisuals) -->
+          <div id="escrowPanel" class="escrow-panel ink-panel reveal">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <div>
                 <h3 style="font-size:17px;color:#FFFFFF;">Escrow Release Curve</h3>
@@ -324,9 +331,9 @@
                 <text x="4" y="82" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace">75%</text>
                 <text x="4" y="124" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace">50%</text>
                 <text x="4" y="164" fill="rgba(255,255,255,0.45)" font-size="9" font-family="monospace">0%</text>
-                <path d="M34 160 L92 160 L92 138 L204 138 L204 78 L316 78 L316 36 L340 36 L340 160 Z" fill="rgba(212,175,55,0.16)" />
-                <path d="M34 160 L60 64 L340 36" fill="none" stroke="rgba(148,163,184,0.65)" stroke-width="2" stroke-dasharray="5 5" />
-                <path d="M34 160 L92 160 L92 138 L204 138 L204 78 L316 78 L316 36 L340 36" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="escrow-area" d="M34 160 L92 160 L92 138 L204 138 L204 78 L316 78 L316 36 L340 36 L340 160 Z" fill="rgba(212,175,55,0.16)" />
+                <path class="escrow-draw-risk" pathLength="1" d="M34 160 L60 64 L340 36" fill="none" stroke="rgba(148,163,184,0.65)" stroke-width="2" stroke-dasharray="5 5" />
+                <path class="escrow-draw-main" pathLength="1" d="M34 160 L92 160 L92 138 L204 138 L204 78 L316 78 L316 36 L340 36" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                 <g class="escrow-node" data-idx="0" style="cursor:pointer;">
                   <circle cx="92" cy="138" r="9" fill="rgba(212,175,55,0.2)" />
                   <circle cx="92" cy="138" r="4.5" fill="#FFFFFF" />
@@ -530,7 +537,7 @@
             <h2 class="h2">Clear answers for judges</h2>
             <p class="lead">Straight details on sandbox data, real AI execution, safety gates, and payments.</p>
           </div>
-          <div id="faqList" class="faq-list"></div>
+          <div id="faqList" class="faq-list reveal"></div>
         </div>
       </div>
     </section>
@@ -538,7 +545,7 @@
     <!-- CLOSING CTA -->
     <section class="section">
       <div class="container">
-        <div class="cta-card">
+        <div class="cta-card reveal">
           <div style="max-width:600px;">
             <div class="kicker">Explore the full product</div>
             <h2 class="h2" style="margin-top:8px;">See Eventalogy live across <span class="gradient-text">web &amp; 3D Studio.</span></h2>

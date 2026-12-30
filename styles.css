@@ -261,17 +261,104 @@ code {
   border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
   color: #FFFFFF; cursor: pointer; font-size: 10px; display: inline-flex; align-items: center; justify-content: center;
 }
+/* Hero staggered entrance (mirrors eventalogy.com page.tsx) */
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroCardIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.hero-stagger-1 { animation: heroRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-stagger-2 { animation: heroRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.hero-stagger-3 { animation: heroRise 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+.hero-stagger-4 { animation: heroRise 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+.hero-card-in { animation: heroCardIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+
+/* Studio tabs with sliding white pill (layoutId-style) */
 .studio-tabs {
-  display: flex; gap: 4px; padding: 4px; border-radius: 12px;
+  position: relative;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  padding: 4px; border-radius: 12px;
   background: rgba(255,255,255,0.06); margin-top: 18px;
 }
+.studio-tab-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 8px; background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
 .studio-tabs button {
-  flex: 1; border: none; border-radius: 8px; padding: 8px 10px;
+  position: relative; z-index: 1;
+  border: none; border-radius: 8px; padding: 8px 10px;
   font-family: inherit; font-size: 11.5px; font-weight: 700;
   cursor: pointer; background: transparent; color: rgba(255,255,255,0.62);
-  transition: background-color 0.2s, color 0.2s;
+  transition: color 0.24s ease;
 }
-.studio-tabs button.active { background: #FFFFFF; color: var(--ink); }
+.studio-tabs button.active { color: var(--ink); }
+@keyframes growWidth {
+  from { width: 0%; }
+  to { width: var(--target-w, 100%); }
+}
+.mini-fill { height: 100%; border-radius: 999px; width: var(--target-w, 0%); animation: growWidth 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 0s) both; }
+
+/* Animated 4-segment pillar budget bar (eventalogy.com AnimatedBar) */
+.pillar-bar-track {
+  display: flex; height: 8px; border-radius: 999px;
+  background: var(--surface-elevated); overflow: hidden; margin-top: 10px;
+}
+.pillar-bar-seg {
+  height: 100%; width: 0%;
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--seg-delay, 0s);
+}
+.reveal.in-view .pillar-bar-seg { width: var(--seg-w); }
+
+/* Donut draw-in + interactive hover expansion */
+.donut-seg {
+  cursor: pointer;
+  transition: stroke-width 0.22s ease, stroke-dashoffset 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.donut-seg.dim { opacity: 0.45; }
+.budget-row.interactive { cursor: pointer; border-radius: 10px; padding: 8px 10px; margin: 0 -10px; transition: background-color 0.18s ease, box-shadow 0.18s ease; }
+.budget-row.interactive:hover, .budget-row.interactive.active { background: var(--surface-warm); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Gantt bar scaleX grow-in (mirrors TrustExtras.tsx) */
+.gantt-bar {
+  position: absolute; top: 4px; bottom: 4px; border-radius: 999px;
+  background: rgba(197,155,39,0.78); color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; padding: 0 8px; white-space: nowrap; overflow: hidden;
+  transform-origin: left center; transform: scaleX(0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--gantt-delay, 0s), background-color 0.22s ease, color 0.22s ease;
+}
+.gantt-ready .gantt-bar { transform: scaleX(1); }
+.gantt-row.active .gantt-bar { background: var(--ink); color: var(--accent-bright); }
+
+/* Escrow curve pathLength draw-in (mirrors EventVisuals.tsx) */
+.escrow-area { opacity: 0; pointer-events: none; transition: opacity 0.8s ease 0.15s; }
+.escrow-draw-risk, .escrow-draw-main {
+  stroke-dasharray: 1; stroke-dashoffset: 1; pointer-events: none;
+}
+.escrow-draw-risk { transition: stroke-dashoffset 0.9s ease-out; }
+.escrow-draw-main { transition: stroke-dashoffset 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s; }
+.escrow-panel.in-view .escrow-area { opacity: 1; }
+.escrow-panel.in-view .escrow-draw-risk,
+.escrow-panel.in-view .escrow-draw-main { stroke-dashoffset: 0; }
+.escrow-node circle { transition: r 0.22s ease, fill 0.22s ease; }
+
+/* Card lift hover (mirrors eventalogy.com globals.css .card-lift) */
+.ref-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.ref-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(197, 155, 39, 0.45);
+  box-shadow: 0 18px 40px -24px rgba(17, 17, 20, 0.24);
+}
+.stat-val { font-variant-numeric: tabular-nums; }
 .studio-stage { min-height: 196px; margin-top: 16px; }
 .chat-user {
   margin-left: auto; max-width: 88%; background: rgba(255,255,255,0.1);
@@ -291,7 +378,6 @@ code {
 .mini-bar-row { margin-bottom: 11px; }
 .mini-bar-row .top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.75); }
 .mini-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 5px; }
-.mini-fill { height: 100%; border-radius: 999px; }
 
 /* Stats strip */
 .stats-strip {
@@ -521,13 +607,6 @@ textarea:focus, select:focus, input[type="number"]:focus {
 .gantt-phase-num { font-family: ui-monospace, Menlo, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-dark); }
 .gantt-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
 .gantt-track { position: relative; height: 26px; border-radius: 999px; background: var(--surface-elevated); }
-.gantt-bar {
-  position: absolute; top: 4px; bottom: 4px; border-radius: 999px;
-  background: rgba(197,155,39,0.78); color: #FFFFFF;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: 700; padding: 0 8px; white-space: nowrap; overflow: hidden;
-}
-.gantt-row.active .gantt-bar { background: var(--ink); color: var(--accent-bright); }
 .gantt-detail {
   margin-top: 16px; border-radius: 18px; background: var(--ink); color: #FFFFFF;
   padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
@@ -733,7 +812,11 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .marquee-track, .soft-fade { animation: none; }
+  .marquee-track, .soft-fade, .hero-stagger-1, .hero-stagger-2, .hero-stagger-3, .hero-stagger-4, .hero-card-in, .mini-fill { animation: none !important; opacity: 1 !important; transform: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .faq-a-wrap, .faq-chev, .work-card, .work-card img, .modal-backdrop, .modal-card { transition: none; }
+  .pillar-bar-seg { width: var(--seg-w); transition: none; }
+  .gantt-bar { transform: scaleX(1); transition: none; }
+  .escrow-area { opacity: 1; transition: none; }
+  .escrow-draw-risk, .escrow-draw-main { stroke-dashoffset: 0; transition: none; }
+  .faq-a-wrap, .faq-chev, .work-card, .work-card img, .modal-backdrop, .modal-card, .studio-tab-pill, .ref-card, .donut-seg { transition: none; }
 }
