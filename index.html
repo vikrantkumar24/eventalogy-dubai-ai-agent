@@ -546,27 +546,127 @@
               </div>
             </div>
           </div>
+
+          <!-- Real Visual Graph: Official DCDE Judging Weights (100%) -->
+          <div class="graph-panel ink-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div class="kicker" style="color:var(--accent-bright);">Official Judging Weight Breakdown</div>
+                <h3 style="font-size:19px;color:#FFFFFF;margin-top:4px;">How our live proof maps across 100% of DCDE criteria</h3>
+              </div>
+              <span class="micro-tag gold">Sum = 100%</span>
+            </div>
+            <div class="rubric-bars" aria-label="Dubai 2027 judging weight distribution">
+              <div class="rbar-row" title="Replaces 15 chats for India & Dubai MICE/weddings">
+                <span class="rbar-lbl">Real Value &amp; Problem</span>
+                <div class="rbar-track"><div class="rbar-fill" style="--rb-w:100%;--rb-delay:0.05s;background:#D4AF37;"></div></div>
+                <span class="rbar-pct">20%</span>
+              </div>
+              <div class="rbar-row" title="15-node LangGraph, parallel Send[], 262/262 Jest tests">
+                <span class="rbar-lbl">Technical Execution</span>
+                <div class="rbar-track"><div class="rbar-fill" style="--rb-w:100%;--rb-delay:0.12s;background:#34D399;"></div></div>
+                <span class="rbar-pct">20%</span>
+              </div>
+              <div class="rbar-row" title="~$0.015-$0.15 blended cost/task, 3 revenue streams, UAE rollout">
+                <span class="rbar-lbl">Business Viability</span>
+                <div class="rbar-track"><div class="rbar-fill" style="--rb-w:100%;--rb-delay:0.19s;background:#D4AF37;"></div></div>
+                <span class="rbar-pct">20%</span>
+              </div>
+              <div class="rbar-row" title="True interrupt() gate, curator hold, Auth/IDOR, disclosures">
+                <span class="rbar-lbl">Trust, Safety &amp; Oversight</span>
+                <div class="rbar-track"><div class="rbar-fill" style="--rb-w:75%;--rb-delay:0.26s;background:#34D399;"></div></div>
+                <span class="rbar-pct">15%</span>
+              </div>
+              <div class="rbar-row" title="Live DB + 3D Studio + re-planning + Partner Portal + /mcp">
+                <span class="rbar-lbl">Innovation &amp; Defensibility</span>
+                <div class="rbar-track"><div class="rbar-fill" style="--rb-w:75%;--rb-delay:0.33s;background:#C59B27;"></div></div>
+                <span class="rbar-pct">15%</span>
+              </div>
+              <div class="rbar-row" title="Zero-login sandbox + 14-slide Canva deck">
+                <span class="rbar-lbl">Pitch &amp; Communication</span>
+                <div class="rbar-track"><div class="rbar-fill" style="--rb-w:50%;--rb-delay:0.40s;background:#FDE68A;"></div></div>
+                <span class="rbar-pct">10%</span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:rgba(255,255,255,0.52);margin-top:12px;">Bars scaled relative to max criterion weight (20%). All 6 weights match the official Dubai Chamber of Digital Economy rubric.</p>
+          </div>
         </div>
 
-        <!-- TAB 2: VISUAL AGENT CARD (Flow Diagram + Bento Grid) -->
+        <!-- TAB 2: VISUAL AGENT CARD (SVG Node Graph + 5-Second Bento Grid) -->
         <div id="agent-card" class="tab-pane">
           <div class="agent-flow-strip">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <div class="kicker" style="color:var(--accent-bright);">How the 15-node workflow executes</div>
+              <div>
+                <div class="kicker" style="color:var(--accent-bright);">Architecture Graph · 15 LangGraph Nodes</div>
+                <div style="font-size:13px;color:rgba(255,255,255,0.66);margin-top:2px;">Parallel fan-out with deterministic re-planning loop &amp; human approval pause</div>
+              </div>
               <span class="micro-tag gold">Hub-and-Spoke · Parallel Send[]</span>
             </div>
-            <div class="flow-nodes">
-              <span class="flow-node">1. Brief Trigger</span>
-              <span class="flow-arrow">→</span>
-              <span class="flow-node">2. Orchestrator</span>
-              <span class="flow-arrow">→</span>
-              <span class="flow-node gold">3. Venue · Vendor · Service (Parallel)</span>
-              <span class="flow-arrow">→</span>
-              <span class="flow-node">4. Budget &amp; Layout</span>
-              <span class="flow-arrow">→</span>
-              <span class="flow-node gold">5. ⏸ interrupt() Gate</span>
-              <span class="flow-arrow">→</span>
-              <span class="flow-node green">6. Draft RFQs &amp; Comms</span>
+            <div class="langgraph-svg-wrap">
+              <svg class="langgraph-svg" viewBox="0 0 980 235" aria-label="Eventalogy 15-node LangGraph execution graph">
+                <defs>
+                  <marker id="arrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0 1 L10 5 L0 9 z" fill="#D4AF37" />
+                  </marker>
+                  <marker id="arrMute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0 1 L10 5 L0 9 z" fill="rgba(255,255,255,0.45)" />
+                  </marker>
+                  <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0 1 L10 5 L0 9 z" fill="#34D399" />
+                  </marker>
+                </defs>
+
+                <!-- Main Edges -->
+                <line x1="94" y1="100" x2="128" y2="100" stroke="rgba(255,255,255,0.45)" stroke-width="2" marker-end="url(#arrMute)" />
+                <!-- Parallel Send[] fan-out -->
+                <path d="M266 100 C295 100, 295 36, 326 36" fill="none" stroke="#D4AF37" stroke-width="2" marker-end="url(#arrGold)" />
+                <line x1="266" y1="100" x2="326" y2="100" stroke="#D4AF37" stroke-width="2" marker-end="url(#arrGold)" />
+                <path d="M266 100 C295 100, 295 164, 326 164" fill="none" stroke="#D4AF37" stroke-width="2" marker-end="url(#arrGold)" />
+                <!-- Converge -->
+                <path d="M466 36 C495 36, 495 100, 526 100" fill="none" stroke="#D4AF37" stroke-width="2" marker-end="url(#arrGold)" />
+                <line x1="466" y1="100" x2="526" y2="100" stroke="#D4AF37" stroke-width="2" marker-end="url(#arrGold)" />
+                <path d="M466 164 C495 164, 495 100, 526 100" fill="none" stroke="#D4AF37" stroke-width="2" marker-end="url(#arrGold)" />
+                <!-- Forward to Approval & RFQ -->
+                <line x1="666" y1="100" x2="698" y2="100" stroke="rgba(255,255,255,0.45)" stroke-width="2" marker-end="url(#arrMute)" />
+                <line x1="828" y1="100" x2="860" y2="100" stroke="#34D399" stroke-width="2" marker-end="url(#arrGreen)" />
+
+                <!-- Feedback Re-Plan / Safety Hold Arc -->
+                <path d="M763 128 C763 216, 197 216, 197 132" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrGold)" />
+                <rect x="355" y="196" width="275" height="24" rx="12" fill="#1B1C20" stroke="rgba(245,158,11,0.45)" />
+                <text x="492" y="212" text-anchor="middle" fill="#FDE68A" font-size="10.5" font-weight="700" font-family="Outfit, sans-serif">↺ Change / Safety Hold → invalidate &amp; re-plan</text>
+
+                <!-- Nodes -->
+                <rect x="14" y="76" width="78" height="48" rx="14" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" />
+                <text x="53" y="98" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Sora, sans-serif">Brief</text>
+                <text x="53" y="113" text-anchor="middle" fill="rgba(255,255,255,0.58)" font-size="9.5" font-family="Outfit, sans-serif">Trigger</text>
+
+                <rect x="130" y="70" width="136" height="60" rx="16" fill="#D4AF37" />
+                <text x="198" y="97" text-anchor="middle" fill="#141518" font-size="12" font-weight="800" font-family="Sora, sans-serif">Orchestrator</text>
+                <text x="198" y="113" text-anchor="middle" fill="#3F2E05" font-size="9.5" font-weight="700" font-family="Outfit, sans-serif">Intake + Planning</text>
+
+                <rect x="328" y="14" width="138" height="44" rx="12" fill="rgba(212,175,55,0.16)" stroke="rgba(212,175,55,0.55)" />
+                <text x="397" y="40" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="700" font-family="Sora, sans-serif">venue_agent</text>
+
+                <rect x="328" y="78" width="138" height="44" rx="12" fill="rgba(212,175,55,0.16)" stroke="rgba(212,175,55,0.55)" />
+                <text x="397" y="104" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="700" font-family="Sora, sans-serif">vendor_agent</text>
+
+                <rect x="328" y="142" width="138" height="44" rx="12" fill="rgba(212,175,55,0.16)" stroke="rgba(212,175,55,0.55)" />
+                <text x="397" y="168" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="700" font-family="Sora, sans-serif">service_agent</text>
+
+                <rect x="528" y="68" width="138" height="64" rx="14" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" />
+                <text x="597" y="92" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Sora, sans-serif">Budget &amp; Layout</text>
+                <text x="597" y="107" text-anchor="middle" fill="rgba(255,255,255,0.62)" font-size="9.5" font-family="Outfit, sans-serif">Availability · Space</text>
+                <text x="597" y="120" text-anchor="middle" fill="rgba(255,255,255,0.62)" font-size="9.5" font-family="Outfit, sans-serif">Safety · Logistics</text>
+
+                <rect x="700" y="68" width="128" height="64" rx="14" fill="rgba(245,158,11,0.16)" stroke="#D4AF37" stroke-width="2" />
+                <text x="764" y="94" text-anchor="middle" fill="#FDE68A" font-size="11.5" font-weight="800" font-family="Sora, sans-serif">⏸ Approval</text>
+                <text x="764" y="110" text-anchor="middle" fill="rgba(255,255,255,0.78)" font-size="9.5" font-family="Outfit, sans-serif">interrupt() pause</text>
+                <text x="764" y="122" text-anchor="middle" fill="#FCD34D" font-size="9" font-family="Outfit, sans-serif">Firestore saved</text>
+
+                <rect x="862" y="72" width="106" height="56" rx="14" fill="rgba(52,211,153,0.16)" stroke="#34D399" />
+                <text x="915" y="97" text-anchor="middle" fill="#6EE7B7" font-size="11.5" font-weight="800" font-family="Sora, sans-serif">RFQ &amp; Comms</text>
+                <text x="915" y="112" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="9.5" font-family="Outfit, sans-serif">Booking · Summary</text>
+              </svg>
             </div>
           </div>
           <div id="agentCardGrid" class="agent-bento"></div>

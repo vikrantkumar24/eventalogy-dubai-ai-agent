@@ -836,6 +836,36 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
 .micro-tag.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
 .micro-tag.soft { background: var(--surface-elevated); color: var(--text-secondary); }
 
+/* ─── Real SVG Graphs & Charts inside Judge Details ─── */
+.graph-panel {
+  margin-top: 20px; background: var(--ink); color: #FFFFFF;
+  border-radius: 24px; padding: 24px; border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: var(--shadow-card);
+}
+.rubric-bars { display: grid; gap: 11px; margin-top: 16px; }
+.rbar-row { display: grid; grid-template-columns: 200px 1fr 56px; align-items: center; gap: 14px; font-size: 12.5px; }
+.rbar-lbl { color: rgba(255,255,255,0.88); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rbar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; position: relative; }
+.rbar-fill {
+  height: 100%; border-radius: 999px; width: 0%;
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--rb-delay, 0s);
+}
+.tab-pane.active .rbar-fill { width: var(--rb-w); }
+.rbar-pct { font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800; color: var(--accent-bright); text-align: right; }
+
+.langgraph-svg-wrap {
+  width: 100%; overflow-x: auto; scrollbar-width: none; margin-top: 10px;
+}
+.langgraph-svg-wrap::-webkit-scrollbar { display: none; }
+.langgraph-svg { width: 100%; min-width: 680px; height: auto; display: block; }
+
+.cost-chart-wrap { margin-top: 8px; }
+.cost-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; font-size: 10.5px; color: rgba(255,255,255,0.7); }
+.cost-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.cost-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.gtm-curve-svg { width: 100%; height: 92px; display: block; margin-top: 8px; }
+
 /* ─── Visual Agent Card (Flow Diagram + Numbered Bento Cards) ─── */
 .agent-flow-strip {
   background: var(--ink); color: #FFFFFF; border-radius: 22px; padding: 20px 22px;
@@ -1013,6 +1043,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   .agent-tile.span-2 { grid-column: span 1; }
   .replan-bar { grid-template-columns: 1fr; }
   .gantt-row { grid-template-columns: 1fr; gap: 8px; }
+  .rbar-row { grid-template-columns: 130px 1fr 44px; gap: 8px; font-size: 11.5px; }
   .cta-card { padding: 28px 22px; }
   .demo-input, .demo-output, .bvp-panel { padding: 18px; }
   .container { padding: 0 18px; }
@@ -1024,6 +1055,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   .marquee-track, .soft-fade, .hero-stagger-1, .hero-stagger-2, .hero-stagger-3, .hero-stagger-4, .hero-card-in, .mini-fill { animation: none !important; opacity: 1 !important; transform: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .pillar-bar-seg { width: var(--seg-w); transition: none; }
+  .rbar-fill { width: var(--rb-w); transition: none; }
   .gantt-bar { transform: scaleX(1); transition: none; }
   .escrow-area { opacity: 1; transition: none; }
   .escrow-draw-risk, .escrow-draw-main { stroke-dashoffset: 0; transition: none; }

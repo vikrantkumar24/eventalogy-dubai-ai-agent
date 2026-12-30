@@ -801,16 +801,43 @@ document.getElementById('bizCanvasGrid').innerHTML = `
     <div class="bmc-cell gold-top">
       <div class="bmc-kicker"><span>Go-To-Market</span><span>09</span></div>
       <div class="bmc-big">India density → Dubai</div>
-      <div class="bmc-roadmap">
-        <div class="bmc-phase"><span>India pilots &amp; SEO</span><strong>M1–3</strong></div>
-        <div class="bmc-phase"><span>Dubai MICE &amp; AED/VAT</span><strong>M4–6</strong></div>
-        <div class="bmc-phase"><span>Arabic/Hindi &amp; SaaS</span><strong>M7–12</strong></div>
-      </div>
+      <svg class="gtm-curve-svg" viewBox="0 0 280 92" aria-label="Planned rollout phases: M1-3 India, M4-6 Dubai MICE, M7-12 Scale">
+        <defs>
+          <linearGradient id="gtmGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#D4AF37" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d="M16 74 L96 74 L96 50 L184 50 L184 22 L264 22 L264 80 L16 80 Z" fill="url(#gtmGrad)" />
+        <path d="M16 74 L96 74 L96 50 L184 50 L184 22 L264 22" fill="none" stroke="#B8860B" stroke-width="2.5" stroke-linejoin="round" />
+        <circle cx="56" cy="74" r="4.5" fill="#996515" />
+        <circle cx="140" cy="50" r="4.5" fill="#C59B27" />
+        <circle cx="224" cy="22" r="5" fill="#141518" stroke="#D4AF37" stroke-width="2" />
+        <text x="56" y="64" text-anchor="middle" fill="#18181B" font-size="9.5" font-weight="700" font-family="Outfit, sans-serif">India</text>
+        <text x="140" y="40" text-anchor="middle" fill="#18181B" font-size="9.5" font-weight="700" font-family="Outfit, sans-serif">Dubai MICE</text>
+        <text x="224" y="13" text-anchor="middle" fill="#18181B" font-size="9.5" font-weight="700" font-family="Outfit, sans-serif">Scale</text>
+        <text x="56" y="89" text-anchor="middle" fill="#71717A" font-size="8.5" font-family="monospace">M1–3</text>
+        <text x="140" y="89" text-anchor="middle" fill="#71717A" font-size="8.5" font-family="monospace">M4–6</text>
+        <text x="224" y="89" text-anchor="middle" fill="#71717A" font-size="8.5" font-family="monospace">M7–12</text>
+      </svg>
+      <p style="font-size:10.5px;color:var(--text-muted);">Planned rollout phases (illustrative)</p>
     </div>
     <div class="bmc-cell ink-cell">
       <div class="bmc-kicker"><span>Revenue Model</span><span>10</span></div>
       <div class="bmc-big">3 engines · $0 claimed</div>
-      <p>Pilot pricing model — zero revenue claimed today.</p>
+      <div class="cost-chart-wrap">
+        <div style="font-size:10px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Est. Cost / Plan: <strong style="color:#FDE68A;">$0.015 – $0.15</strong></div>
+        <div class="mini-cost-bar">
+          <div style="width:16%;background:#34D399;" title="Primary LLM ~$0.006-$0.012"></div>
+          <div style="width:62%;background:#D4AF37;" title="Fallback buffer ~$0.03-$0.12"></div>
+          <div style="width:22%;background:#996515;" title="Cloud Run & Firestore ~$0.005-$0.02"></div>
+        </div>
+        <div class="cost-legend">
+          <span><i class="cost-dot" style="background:#34D399;"></i>LLM</span>
+          <span><i class="cost-dot" style="background:#D4AF37;"></i>Fallback</span>
+          <span><i class="cost-dot" style="background:#996515;"></i>Infra</span>
+        </div>
+      </div>
       <div class="bmc-chips">
         <span class="bmc-chip">Booking fee</span>
         <span class="bmc-chip">Pro SaaS</span>
