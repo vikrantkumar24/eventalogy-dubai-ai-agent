@@ -679,6 +679,90 @@ function renderEscrowCallout(idx) {
   `;
 }
 
+// ─── Interactive Rubric Scorecard (SVG Donut + 6 Jump Cards) ───
+const RUBRIC_ITEMS = [
+  { key: 'value', pct: 20, color: '#D4AF37', title: 'Real Value & Problem', short: '15 chats → 1 plan', detail: 'Solves fragmented sourcing for India & Dubai weddings, summits & concerts, backed by real on-ground event ops.', cta: 'See live experience', href: '#expTrack' },
+  { key: 'tech', pct: 20, color: '#34D399', title: 'Technical Execution', short: '15-node LangGraph + 262 tests', detail: 'Parallel Send[] search, durable Firestore checkpointer, OpenRouter → Gemini fallback & 20/20 passing Jest suites.', cta: 'Inspect LangGraph', href: '#details', tab: 'agent-card' },
+  { key: 'biz', pct: 20, color: '#B8860B', title: 'Business Viability', short: '$0.015–$0.15 / plan · UAE path', detail: 'Three pilot revenue engines ($0 claimed today) with India → Dubai/UAE 12-month rollout.', cta: 'View Business Canvas', href: '#details', tab: 'biz-canvas' },
+  { key: 'safety', pct: 15, color: '#10B981', title: 'Trust & Human Safety', short: 'interrupt() + safety hold', detail: 'Nothing sends or books before human approval; role auth, IDOR guards & transparent sandbox disclosures.', cta: 'Test safety hold', href: '#demo' },
+  { key: 'innov', pct: 15, color: '#996515', title: 'Innovation & Edge', short: 'Live DB + 3D Studio + /mcp', detail: 'Combines 40K+ real listings, deterministic re-planning, 3D walkthroughs & an open MCP server.', cta: 'Open 3D Studio ↗', href: 'https://eventalogy.com/studio/3d', ext: true },
+  { key: 'pitch', pct: 10, color: '#FDE68A', title: 'Pitch & Communication', short: 'Zero-login sandbox + 14 slides', detail: 'Simple Judge View, Technical Trace & public 14-slide Canva pitch deck.', cta: 'Open Pitch Deck ↗', href: 'https://www.canva.com/d/Tt8aBx0_CgeE_GR', ext: true },
+];
+
+(function initRubricScorecard() {
+  const svg = document.getElementById('rubricDonutSvg');
+  const cardsEl = document.getElementById('rubricCards');
+  const spotlight = document.getElementById('rubricSpotlight');
+  const centerVal = document.getElementById('rubricCenterVal');
+  const centerLbl = document.getElementById('rubricCenterLbl');
+  if (!svg || !cardsEl) return;
+
+  const r = 84;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+  svg.innerHTML = `<circle cx="115" cy="115" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="24" />` +
+    RUBRIC_ITEMS.map((item) => {
+      const len = (item.pct / 100) * circ;
+      const gap = 3;
+      const arc = `<circle class="rubric-seg" data-rkey="${item.key}" cx="115" cy="115" r="${r}" fill="none" stroke="${item.color}" stroke-width="24" stroke-dasharray="${(len - gap).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+      offset += len;
+      return arc;
+    }).join('');
+
+  cardsEl.innerHTML = RUBRIC_ITEMS.map((item) => `
+    <div class="rubric-card" data-rcard="${item.key}" tabindex="0" role="button" aria-label="${escapeHtml(item.title)} ${item.pct}%">
+      <div class="rubric-card-top">
+        <span class="rubric-wt" style="color:${item.key === 'pitch' ? '#996515' : item.color};">${item.pct}%</span>
+        <span class="rubric-dot" style="background:${item.color};"></span>
+      </div>
+      <h3>${escapeHtml(item.title)}</h3>
+      <p>${escapeHtml(item.short)}</p>
+      <a class="rubric-jump" href="${escapeHtml(item.href)}" ${item.ext ? 'target="_blank" rel="noopener"' : ''} ${item.tab ? `data-jump-tab="${item.tab}"` : ''}>${escapeHtml(item.cta)}${item.ext ? '' : ' ↓'}</a>
+    </div>
+  `).join('');
+
+  let activeKey = 'safety';
+  function setRubricFocus(key) {
+    activeKey = key;
+    const item = RUBRIC_ITEMS.find((x) => x.key === key) || RUBRIC_ITEMS[0];
+    svg.querySelectorAll('.rubric-seg').forEach((seg) => {
+      const hit = seg.dataset.rkey === key;
+      seg.setAttribute('stroke-width', hit ? '31' : '24');
+      seg.classList.toggle('dim', !hit);
+    });
+    cardsEl.querySelectorAll('.rubric-card').forEach((c) => {
+      c.classList.toggle('active', c.dataset.rcard === key);
+    });
+    centerVal.textContent = `${item.pct}%`;
+    centerLbl.textContent = item.title;
+    spotlight.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;">
+        <span style="color:${item.color};">${escapeHtml(item.title)}</span>
+        <span style="font-family:ui-monospace,Menlo,monospace;color:#FFFFFF;">${item.pct}%</span>
+      </div>
+      <p style="font-size:12.5px;color:rgba(255,255,255,0.75);margin-top:6px;line-height:1.45;">${escapeHtml(item.detail)}</p>
+    `;
+  }
+
+  svg.querySelectorAll('.rubric-seg').forEach((seg) => {
+    seg.addEventListener('mouseenter', () => setRubricFocus(seg.dataset.rkey));
+    seg.addEventListener('click', () => setRubricFocus(seg.dataset.rkey));
+  });
+  cardsEl.querySelectorAll('.rubric-card').forEach((c) => {
+    c.addEventListener('mouseenter', () => setRubricFocus(c.dataset.rcard));
+    c.addEventListener('click', () => setRubricFocus(c.dataset.rcard));
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRubricFocus(c.dataset.rcard); } });
+  });
+  cardsEl.querySelectorAll('[data-jump-tab]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${a.dataset.jumpTab}"]`);
+      if (targetBtn) targetBtn.click();
+    });
+  });
+
+  setRubricFocus(activeKey);
+})();
+
 // ─── 5-Second Visual Agent Card (13) & Executive Poster BMC (12) ───
 const SVG_ICON = {
   target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',

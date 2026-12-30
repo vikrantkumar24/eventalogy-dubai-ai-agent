@@ -752,6 +752,57 @@ textarea:focus, select:focus, input[type="number"]:focus {
 }
 .soft-fade { animation: softFade 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
 
+/* ─── Interactive Judging Criteria Scorecard (#rubric) ─── */
+.rubric-layout {
+  display: grid; grid-template-columns: 360px 1fr; gap: 24px;
+  align-items: stretch; margin-top: 32px;
+}
+.rubric-donut-panel {
+  background: var(--ink); color: #FFFFFF; border-radius: 26px; padding: 26px;
+  border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+.rubric-donut-wrap { position: relative; width: 230px; height: 230px; margin: 4px auto 0; }
+.rubric-donut-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 34px;
+}
+.rubric-donut-center .big { font-family: 'Sora', sans-serif; font-size: 38px; font-weight: 800; color: #FFFFFF; line-height: 1; }
+.rubric-donut-center .lbl { font-size: 11px; font-weight: 700; color: var(--accent-bright); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; line-height: 1.25; }
+.rubric-seg {
+  cursor: pointer;
+  transition: stroke-width 0.22s ease, opacity 0.22s ease;
+}
+.rubric-seg.dim { opacity: 0.34; }
+.rubric-spotlight {
+  border-radius: 16px; padding: 15px 16px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+}
+.rubric-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.rubric-card {
+  background: var(--surface-warm); border: 1px solid var(--border);
+  border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px;
+  cursor: pointer; text-align: left; font-family: inherit;
+  transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+.rubric-card:hover, .rubric-card.active {
+  background: #FFFFFF; border-color: var(--accent);
+  transform: translateY(-3px); box-shadow: 0 18px 36px -24px rgba(17,17,20,0.22);
+}
+.rubric-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rubric-wt {
+  font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800;
+  letter-spacing: -0.03em; line-height: 1;
+}
+.rubric-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.rubric-card h3 { font-size: 16px; font-weight: 700; color: var(--text); }
+.rubric-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+.rubric-jump {
+  margin-top: auto; padding-top: 8px; font-size: 12px; font-weight: 700;
+  color: var(--accent-dark); display: inline-flex; align-items: center; gap: 4px;
+}
+.rubric-jump:hover { color: var(--text); }
+
 /* Rubric Table & Reference Tabs */
 .table-wrap {
   margin-top: 28px; overflow-x: auto;
@@ -1026,7 +1077,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .hero-grid, .demo-body, .timeline-layout, .faq-layout, .bvp-split, .bmc-band-story { grid-template-columns: 1fr; }
+  .hero-grid, .demo-body, .timeline-layout, .faq-layout, .bvp-split, .bmc-band-story, .rubric-layout { grid-template-columns: 1fr; }
   .demo-input { border-right: none; border-bottom: 1px solid var(--border); }
   .stats-strip, .grid-4, .kpi-row, .agent-bento, .bmc-band-scale { grid-template-columns: repeat(2, 1fr); }
   .bmc-band-mid { grid-template-columns: repeat(2, 1fr); }
@@ -1039,7 +1090,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   .nav-toggle { display: inline-flex; }
   .section { padding: 58px 0; }
   .hero-grid { padding: 42px 0 32px; gap: 32px; }
-  .grid-2, .grid-3, .grid-4, .stats-strip, .info-pair, .donut-grid, .gantt-detail, .footer-grid, .kpi-row, .agent-bento, .bmc-band-mid, .bmc-band-scale { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4, .stats-strip, .info-pair, .donut-grid, .gantt-detail, .footer-grid, .kpi-row, .agent-bento, .bmc-band-mid, .bmc-band-scale, .rubric-cards { grid-template-columns: 1fr; }
   .agent-tile.span-2 { grid-column: span 1; }
   .replan-bar { grid-template-columns: 1fr; }
   .gantt-row { grid-template-columns: 1fr; gap: 8px; }
@@ -1059,5 +1110,5 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   .gantt-bar { transform: scaleX(1); transition: none; }
   .escrow-area { opacity: 1; transition: none; }
   .escrow-draw-risk, .escrow-draw-main { stroke-dashoffset: 0; transition: none; }
-  .faq-a-wrap, .faq-chev, .work-card, .work-card img, .modal-backdrop, .modal-card, .studio-tab-pill, .tabs-pill, .ref-card, .donut-seg, .kpi-tile, .agent-tile, .bmc-cell { transition: none; }
+  .faq-a-wrap, .faq-chev, .work-card, .work-card img, .modal-backdrop, .modal-card, .studio-tab-pill, .tabs-pill, .ref-card, .donut-seg, .rubric-seg, .rubric-card, .kpi-tile, .agent-tile, .bmc-cell { transition: none; }
 }

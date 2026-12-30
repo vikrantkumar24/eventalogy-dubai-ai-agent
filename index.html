@@ -389,55 +389,31 @@
       </div>
     </section>
 
-    <!-- DUBAI 2027 RUBRIC ALIGNMENT (Judge-only view, zero internal todos) -->
+    <!-- DUBAI 2027 RUBRIC SCORECARD (Interactive SVG Donut + 6 Jump Cards) -->
     <section id="rubric" class="section section-white">
       <div class="container">
         <div class="kicker">Official DCDE Judging Criteria (100%)</div>
         <h2 class="h2">Mapped to every judging criterion</h2>
-        <p class="lead">Direct evidence judges can verify right on this page and inside the linked live product.</p>
+        <p class="lead">Hover or click any slice or card to inspect the proof directly.</p>
 
-        <div class="table-wrap reveal">
-          <table>
-            <thead>
-              <tr>
-                <th>Criterion</th>
-                <th>Weight</th>
-                <th>Evidence You Can Check</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Real Value &amp; Problem Validation</strong></td>
-                <td><strong>20%</strong></td>
-                <td>Replaces 15 disconnected chats with one plan for India &amp; Dubai MICE/weddings; grounded in live catalog &amp; real on-ground events.</td>
-              </tr>
-              <tr>
-                <td><strong>Technical Execution &amp; Reliability</strong></td>
-                <td><strong>20%</strong></td>
-                <td>15-node LangGraph graph, parallel <code>Send[]</code>, deterministic stage invalidation, <code>FirestoreCheckpointer</code>, OpenRouter→Gemini fallback, <code>262/262</code> Jest tests.</td>
-              </tr>
-              <tr>
-                <td><strong>Business Viability &amp; Scalability</strong></td>
-                <td><strong>20%</strong></td>
-                <td>~$0.015–$0.15 blended cost/plan (est.); 3 pilot revenue models (commission, Pro SaaS, Partner tier); India → Dubai/UAE expansion.</td>
-              </tr>
-              <tr>
-                <td><strong>Trust, Safety &amp; Human Oversight</strong></td>
-                <td><strong>15%</strong></td>
-                <td>True <code>interrupt()</code> approval gate, curator safety hold, role auth + IDOR guards, fail-closed webhooks, transparent disclosures.</td>
-              </tr>
-              <tr>
-                <td><strong>Innovation &amp; Defensibility</strong></td>
-                <td><strong>15%</strong></td>
-                <td>Live inventory + 3D Event Studio + deterministic re-planning + separated Partner Portal + open <code>/mcp</code> server.</td>
-              </tr>
-              <tr>
-                <td><strong>Pitch &amp; Communication</strong></td>
-                <td><strong>10%</strong></td>
-                <td>Zero-login interactive sandbox, clear Judge View vs. Technical Trace, and 14-slide Canva Pitch Deck.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="rubric-layout reveal">
+          <div class="rubric-donut-panel ink-panel">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="kicker" style="color:var(--accent-bright);">DCDE Rubric Ring</span>
+                <span class="micro-tag gold">6 Criteria</span>
+              </div>
+              <div class="rubric-donut-wrap">
+                <svg id="rubricDonutSvg" viewBox="0 0 230 230" style="width:230px;height:230px;transform:rotate(-90deg);" aria-label="Official Dubai 2027 judging weight donut chart"></svg>
+                <div class="rubric-donut-center">
+                  <span id="rubricCenterVal" class="big">100%</span>
+                  <span id="rubricCenterLbl" class="lbl">Total score</span>
+                </div>
+              </div>
+            </div>
+            <div id="rubricSpotlight" class="rubric-spotlight"></div>
+          </div>
+          <div id="rubricCards" class="rubric-cards"></div>
         </div>
       </div>
     </section>
