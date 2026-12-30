@@ -1,4 +1,5 @@
-// Eventalogy Dubai AI Agents Championship — Interactive Multi-Agent Client
+// Eventalogy — Dubai AI Agents Championship 2027 Interactive Client
+// Aligned with eventalogy.com design philosophy: simple, warm, honest, zero jargon walls.
 
 const CURRENCY = {
   AED: { sym: 'AED ', rate: 0.044 },
@@ -6,119 +7,212 @@ const CURRENCY = {
   USD: { sym: '$', rate: 0.012 },
 };
 
+const DEFAULT_CITY_BUDGET_INR = {
+  Dubai: 5000000,
+  'Abu Dhabi': 4500000,
+  Raipur: 1200000,
+  Mumbai: 2800000,
+  'Delhi NCR': 2400000,
+  Jaipur: 3000000,
+  Bengaluru: 2000000,
+};
+
+const PARTNER_LOGOS = [
+  { name: 'NIT Raipur', src: 'assets/partners/nitrr.jpg' },
+  { name: 'Startup India', src: 'assets/partners/startup-india.png' },
+  { name: 'DST-NIDHI', src: 'assets/partners/dst-nidhi.jpg' },
+  { name: 'Google', src: 'assets/partners/google.png' },
+  { name: 'AIIMS', src: 'assets/partners/aiims.jpg' },
+  { name: 'Odoo', src: 'assets/partners/odoo.png' },
+  { name: 'CCPL', src: 'assets/partners/ccpl.png' },
+  { name: 'CSCS', src: 'assets/partners/cscs.jpg' },
+  { name: 'DST India', src: 'assets/partners/dst-india.jpg' },
+  { name: 'Khelo India', src: 'assets/partners/khelo-india.png' },
+  { name: 'Startup CG', src: 'assets/partners/startup-chhattisgarh.jpg' },
+  { name: 'AI Impact Summit', src: 'assets/partners/ai-impact-summit.jpg' },
+];
+
 let currentCurrency = 'AED';
+let currentView = 'simple'; // simple | trace
 let lastResponse = null;
-let approvalState = 'pending'; // pending | approved | revised
+let approvalState = 'pending'; // pending | approved
+let activeRunToken = 0;
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (m) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+  ));
+}
 
 function fmtMoney(inr) {
   const c = CURRENCY[currentCurrency];
-  const val = Math.round(inr * c.rate);
-  if (currentCurrency === 'INR') return `${c.sym}${val.toLocaleString('en-IN')}`;
-  return `${c.sym}${val.toLocaleString('en-US')}`;
+  const val = Math.round((Number(inr) || 0) * c.rate);
+  const locale = currentCurrency === 'INR' ? 'en-IN' : 'en-US';
+  return `${c.sym}${val.toLocaleString(locale)}`;
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+function fmtShort(inr) {
+  const val = (Number(inr) || 0) * CURRENCY[currentCurrency].rate;
+  if (currentCurrency === 'INR') {
+    if (val >= 1e7) return `₹${(val / 1e7).toFixed(1)} Cr`;
+    return `₹${(val / 1e5).toFixed(1)}L`;
+  }
+  if (val >= 1e6) return `${CURRENCY[currentCurrency].sym}${(val / 1e6).toFixed(1)}M`;
+  if (val >= 1e3) return `${CURRENCY[currentCurrency].sym}${Math.round(val / 1e3)}K`;
+  return fmtMoney(inr);
 }
 
-// Local browser fallback mirrors api/plan.js so static previews work even without serverless runtime
+function parseNumber(raw) {
+  return Number(String(raw || '').replace(/,/g, ''));
+}
+
+// Local browser fallback mirrors api/plan.js so static previews work without serverless runtime
 function runLocalFallback(prompt, overrides = {}, simulateSafetyHold = false, invalidatedStages = []) {
-  const lower = String(prompt || '').toLowerCase();
-  let city = overrides.city || '';
+  const text = String(prompt || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+  const lower = text.toLowerCase();
+  const safeInvalidated = Array.isArray(invalidatedStages)
+    ? invalidatedStages.slice(0, 10).map((s) => String(s).slice(0, 40))
+    : [];
+
+  let city = SUPPORTED_CITIES.find((c) => c.toLowerCase() === String(overrides.city || '').trim().toLowerCase()) || '';
   if (!city) {
     if (lower.includes('dubai')) city = 'Dubai';
     else if (lower.includes('abu dhabi')) city = 'Abu Dhabi';
     else if (lower.includes('raipur')) city = 'Raipur';
-    else if (lower.includes('mumbai')) city = 'Mumbai';
-    else if (lower.includes('delhi') || lower.includes('ncr')) city = 'Delhi NCR';
+    else if (lower.includes('mumbai') || lower.includes('bombay')) city = 'Mumbai';
+    else if (lower.includes('delhi') || lower.includes('ncr') || lower.includes('gurgaon') || lower.includes('noida')) city = 'Delhi NCR';
     else if (lower.includes('jaipur')) city = 'Jaipur';
     else if (lower.includes('bengaluru') || lower.includes('bangalore')) city = 'Bengaluru';
     else city = 'Dubai';
   }
-  let guests = Number(overrides.guests) || 0;
-  if (!guests) {
-    const gm = String(prompt).match(/(\d{2,4})\s*[- ]?\s*(?:guest|people|pax|attendee)/i);
-    guests = gm ? Number(gm[1]) : (city === 'Dubai' ? 350 : 300);
+
+  let guests = Number(overrides.guests);
+  if (!Number.isFinite(guests) || guests <= 0) {
+    const gm = text.match(/\b(\d{1,3}(?:,\d{3})+|\d{2,4})\s*[- ]?\s*(?:guests?|people|pax|attendees?|persons?)\b/i);
+    guests = gm ? parseNumber(gm[1]) : (city === 'Dubai' ? 350 : 300);
   }
   guests = Math.max(20, Math.min(5000, Math.round(guests)));
 
-  let budgetInr = Number(overrides.budgetInr) || 0;
-  if (!budgetInr) {
-    const aed = String(prompt).match(/(?:aed|dirham)\s*([\d,.]+)\s*(k|m)?/i);
-    const lkh = String(prompt).match(/([\d,.]+)\s*(lakh|lac|l)/i);
-    if (aed) budgetInr = Math.round((parseFloat(aed[1].replace(/,/g, '')) * (/m/i.test(aed[2] || '') ? 1e6 : /k/i.test(aed[2] || '') ? 1e3 : 1)) / 0.044);
-    else if (lkh) budgetInr = Math.round(parseFloat(lkh[1].replace(/,/g, '')) * 1e5);
-    else budgetInr = city === 'Dubai' || city === 'Abu Dhabi' ? 3500000 : 1200000;
+  let budgetInr = Number(overrides.budgetInr);
+  if (!Number.isFinite(budgetInr) || budgetInr <= 0) {
+    const aed = text.match(/\b(?:aed|dirhams?)\s*([\d,]+(?:\.\d+)?)\s*(k|m|million|thousand)?\b|\b([\d,]+(?:\.\d+)?)\s*(k|m|million|thousand)?\s*(?:aed|dirhams?)\b/i);
+    const usd = text.match(/(?:\$|usd)\s*([\d,]+(?:\.\d+)?)\s*(k|m|million|thousand)?\b|\b([\d,]+(?:\.\d+)?)\s*(k|m|million|thousand)?\s*(?:usd|dollars?)\b/i);
+    const inrUnit = text.match(/(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(lakhs?|lacs?|crores?|cr)\b/i);
+    const inrShortL = text.match(/(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*l\b/i);
+    const inrExact = text.match(/(?:₹|rs\.?|inr)\s*([\d,]{5,})\b/i);
+
+    if (aed) {
+      const n = parseNumber(aed[1] || aed[3]);
+      const u = aed[2] || aed[4] || '';
+      budgetInr = Math.round((n * (/^m/i.test(u) ? 1e6 : /^(?:k|th)/i.test(u) ? 1e3 : 1)) / CURRENCY.AED.rate);
+    } else if (usd) {
+      const n = parseNumber(usd[1] || usd[3]);
+      const u = usd[2] || usd[4] || '';
+      budgetInr = Math.round((n * (/^m/i.test(u) ? 1e6 : /^(?:k|th)/i.test(u) ? 1e3 : 1)) / CURRENCY.USD.rate);
+    } else if (inrUnit) {
+      budgetInr = Math.round(parseNumber(inrUnit[1]) * (/^c/i.test(inrUnit[2]) ? 1e7 : 1e5));
+    } else if (inrShortL) {
+      budgetInr = Math.round(parseNumber(inrShortL[1]) * 1e5);
+    } else if (inrExact) {
+      budgetInr = Math.round(parseNumber(inrExact[1]));
+    } else {
+      budgetInr = DEFAULT_CITY_BUDGET_INR[city] || 2000000;
+    }
   }
+  budgetInr = Math.max(100000, Math.min(200000000, Math.round(budgetInr)));
 
-  let eventType = overrides.eventType || (/wedding|sangeet|reception/.test(lower) ? 'Destination Wedding' : /concert|music|fest/.test(lower) ? 'Concert / Live Show' : 'Corporate Summit / Gala');
-  const dm = String(prompt).match(/(\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*\d{0,4})/i);
-  const dateStr = overrides.date || (dm ? dm[1].trim() : '20 Feb 2027');
+  const eventType = /\b(?:wedding|sangeet|reception|mehendi|nikah)\b/.test(lower)
+    ? 'Destination Wedding'
+    : /\b(?:concert|music|fest|festival|live show)\b/.test(lower)
+      ? 'Concert / Live Show'
+      : /\b(?:birthday|anniversary|private party|celebration)\b/.test(lower)
+        ? 'Private Celebration'
+        : 'Corporate Summit / Gala';
 
-  const sameCity = CATALOG_VENUES.filter((v) => v.city === city && v.capacityPax >= guests);
-  const pool = sameCity.length ? sameCity : CATALOG_VENUES.filter((v) => v.city === city);
-  const list = pool.length ? [...pool] : [CATALOG_VENUES[0]];
-  list.sort((a, b) => Math.abs(a.baseInr - budgetInr * 0.28) - Math.abs(b.baseInr - budgetInr * 0.28));
-  const selectedVenue = list[0];
+  const dm = text.match(/\b(\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)\b/i);
+  const dateStr = dm ? dm[1].trim() : '20 Feb 2027';
+
+  const sameCityFit = CATALOG_VENUES.filter((v) => v.city === city && v.capacityPax >= guests);
+  const pool = sameCityFit.length ? sameCityFit : CATALOG_VENUES.filter((v) => v.city === city);
+  const candidates = (pool.length ? [...pool] : [CATALOG_VENUES[0]])
+    .sort((a, b) => Math.abs(a.baseInr - budgetInr * 0.28) - Math.abs(b.baseInr - budgetInr * 0.28));
+  const selectedVenue = candidates[0];
   const capacityOverflow = guests > selectedVenue.capacityPax;
 
-  const vendorCity = CATALOG_VENDORS.some((v) => v.city === city) ? city : (selectedVenue.country === 'UAE' ? 'Dubai' : 'Mumbai');
+  const regionFallback = { 'Abu Dhabi': 'Dubai', 'Delhi NCR': 'Mumbai' };
+  const vendorCity = CATALOG_VENDORS.some((v) => v.city === city)
+    ? city
+    : regionFallback[city] || (selectedVenue.country === 'UAE' ? 'Dubai' : 'Mumbai');
+  const vendorCityIsRegional = vendorCity !== city;
+
   const vendors = ['av', 'catering', 'decor', 'photography'].map((cat) => {
-    const f = CATALOG_VENDORS.find((v) => v.city === vendorCity && v.category === cat) || CATALOG_VENDORS.find((v) => v.category === cat);
-    return { ...f, estimatedInr: f.perGuestInr ? Math.round(f.perGuestInr * guests) : Math.round(f.dayRateInr) };
+    const m = CATALOG_VENDORS.find((v) => v.city === vendorCity && v.category === cat)
+      || CATALOG_VENDORS.find((v) => v.category === cat);
+    return { ...m, estimatedInr: m.perGuestInr ? Math.round(m.perGuestInr * guests) : Math.round(m.dayRateInr) };
   });
 
   const lineItems = [
-    { key: 'venue', label: `Venue · ${selectedVenue.name}`, amountInr: selectedVenue.baseInr },
-    ...vendors.map((v) => ({ key: v.category, label: `${v.label} · ${v.name}`, amountInr: v.estimatedInr })),
+    { key: 'venue', label: `Venue · ${selectedVenue.name}`, shortLabel: 'Venue & Space', amountInr: selectedVenue.baseInr, color: '#996515' },
+    { key: 'catering', label: `${vendors[1].label} · ${vendors[1].name}`, shortLabel: 'Catering & Hospitality', amountInr: vendors[1].estimatedInr, color: '#18181B' },
+    { key: 'av', label: `${vendors[0].label} · ${vendors[0].name}`, shortLabel: 'Audio, Lighting & LED', amountInr: vendors[0].estimatedInr, color: '#D4AF37' },
+    { key: 'decor', label: `${vendors[2].label} · ${vendors[2].name}`, shortLabel: 'Stage & Decor', amountInr: vendors[2].estimatedInr, color: '#B8860B' },
+    { key: 'photography', label: `${vendors[3].label} · ${vendors[3].name}`, shortLabel: 'Photo & Film', amountInr: vendors[3].estimatedInr, color: '#78350F' },
   ];
   const subtotalInr = lineItems.reduce((s, x) => s + x.amountInr, 0);
   const contingencyInr = Math.round(subtotalInr * 0.08);
   const totalInr = subtotalInr + contingencyInr;
   const varianceInr = budgetInr - totalInr;
+
   const totalPowerKw = vendors.reduce((s, v) => s + (v.powerDrawKw || 0), 0) + (simulateSafetyHold ? 185 : 18);
   const powerOverload = totalPowerKw > selectedVenue.powerKw;
-
   const conflicts = [];
-  if (capacityOverflow) conflicts.push({ category: 'capacity', message: `Requested ${guests} guests exceeds ${selectedVenue.name} capacity (${selectedVenue.capacityPax} pax).` });
-  if (powerOverload || simulateSafetyHold) conflicts.push({ category: 'technical_safety', message: `Estimated power draw (${totalPowerKw} kW) exceeds venue supply (${selectedVenue.powerKw} kW). Dedicated generator required before human approval.` });
+  if (capacityOverflow) conflicts.push({ category: 'capacity', severity: 'high', message: `Requested ${guests.toLocaleString('en-US')} guests exceeds ${selectedVenue.name}'s listed limit of ${selectedVenue.capacityPax.toLocaleString('en-US')} guests.` });
+  if (powerOverload || simulateSafetyHold) conflicts.push({ category: 'technical_safety', severity: 'high', message: `Estimated power draw (${totalPowerKw} kW) exceeds listed venue supply (${selectedVenue.powerKw} kW). Plan a dedicated generator or load balance before approving.` });
+
   const canPresentApproval = conflicts.length === 0;
-  const workflowId = `wf_dubai_${Date.now().toString(36)}`;
+  const workflowId = `wf_${Date.now().toString(36)}`;
+
+  const milestones = [
+    { pct: 25, label: 'Booking', amountInr: Math.round(totalInr * 0.25), note: 'When scope is approved' },
+    { pct: 50, label: 'Production', amountInr: Math.round(totalInr * 0.50), note: 'After layout & prep checks' },
+    { pct: 25, label: 'Event day', amountInr: totalInr - Math.round(totalInr * 0.25) - Math.round(totalInr * 0.50), note: 'After your sign-off' },
+  ];
 
   return {
     success: true,
     mode: 'sandbox_deterministic',
-    provider: 'Deterministic Sandbox Engine (Disclosed)',
+    provider: 'Demo Sandbox (Sample Data)',
     executiveSummary: canPresentApproval
-      ? `Prepared an end-to-end ${eventType.toLowerCase()} plan in ${city} for ${guests} guests at ${selectedVenue.name} with ${vendors.length} verified partners. Graph is paused at the human approval gate awaiting your sign-off before dispatching RFQs.`
-      : `Paused before human approval: EventCuratorOversightService flagged ${conflicts.length} safety/engineering conflict(s) for ${selectedVenue.name}. Resolve before dispatching RFQs.`,
+      ? `Drafted a ${eventType.toLowerCase()} plan in ${city} for ${guests.toLocaleString('en-US')} guests at ${selectedVenue.name}, paired with ${vendors.length} sample service partners. Nothing is sent or booked yet — review the budget and click Approve when you are ready.`
+      : `Paused before approval: ${conflicts.length} issue(s) flagged for ${selectedVenue.name}. Adjust guest count or clear the power hold before creating draft quote requests.`,
     plan: {
       workflowId,
-      parsed: { prompt, city, guests, budgetInr, eventType, dateStr },
+      parsed: { prompt: text, city, guests, budgetInr, eventType, dateStr },
       selectedVenue,
+      vendorCity,
+      vendorCityIsRegional,
       vendors,
       budget: { lineItems, subtotalInr, contingencyInr, totalInr, targetInr: budgetInr, varianceInr },
+      milestones,
       engineering: { totalPowerKw, venuePowerKw: selectedVenue.powerKw, exits: selectedVenue.exits, capacityOk: !capacityOverflow, powerOk: !powerOverload && !simulateSafetyHold },
       oversight: { canPresentApproval, conflicts },
       approvalStatus: canPresentApproval ? 'pending_human_approval' : 'technical_hold',
       steps: [
-        { node: 'orchestrator_agent', status: 'completed', ms: 180, detail: invalidatedStages.length ? `Requirement change detected → invalidated [${invalidatedStages.join(', ')}] and re-dispatched.` : `Parsed intent & routed hub-and-spoke plan for ${city} (${guests} pax).` },
-        { node: 'event_intake_agent', status: 'completed', ms: 140, detail: `Structured: ${eventType} · ${dateStr} · ${city} · ${guests} guests.` },
-        { node: 'venue_agent', status: 'completed', parallel: true, ms: 260, detail: `Matched ${selectedVenue.name} (${selectedVenue.capacityPax} pax, ${selectedVenue.powerKw} kW, ${selectedVenue.exits} exits).` },
-        { node: 'vendor_agent', status: 'completed', parallel: true, ms: 290, detail: `Matched ${vendors.length} verified partners in ${vendorCity}.` },
-        { node: 'service_agent', status: 'completed', parallel: true, ms: 210, detail: `Scoped 4 service packages + 8% contingency buffer.` },
-        { node: 'availability_agent', status: 'completed', ms: 160, detail: `Verified operating hours, buffers & Open availability on ${dateStr}.` },
-        { node: 'budget_agent', status: 'completed', ms: 150, detail: `Deterministic total computed (${varianceInr >= 0 ? 'Within' : 'Over'} target budget).` },
-        { node: 'engineering_verification_agent', status: conflicts.length ? 'warning' : 'completed', ms: 220, detail: conflicts.length ? `FLAGGED: ${conflicts[0].message}` : `Passed: ${totalPowerKw} kW / ${selectedVenue.powerKw} kW · ${selectedVenue.exits} exits · capacity OK.` },
-        { node: 'approval_agent', status: canPresentApproval ? 'awaiting_human' : 'blocked_by_curator', ms: 120, detail: canPresentApproval ? 'LangGraph interrupt() ACTIVE — graph suspended awaiting explicit human approval.' : 'EventCuratorOversightService BLOCKED approval → routed to technical_review_agent.' },
-      ],
-      runOfShow: [
-        { time: '09:00', task: 'Venue handover, safety walkthrough & rigging load-in', owner: selectedVenue.name },
-        { time: '12:30', task: 'AV, LED calibration, line-check & power test', owner: vendors[0].name },
-        { time: '15:00', task: 'Stage styling, floral install & lighting cues locked', owner: vendors[2].name },
-        { time: '17:30', task: 'Catering station setup & crew briefing', owner: vendors[1].name },
-        { time: '18:30', task: 'Doors open, media capture & guest entry flow', owner: vendors[3].name },
-        { time: '22:30', task: 'Closeout, delivery sign-off & escrow milestone release', owner: 'Host + Eventalogy' },
+        { node: 'orchestrator_agent', status: 'completed', ms: 160, detail: safeInvalidated.length ? `Detected requirement change → invalidated [${safeInvalidated.join(', ')}] and re-planned.` : `Parsed brief and routed hub-and-spoke workflow for ${city} (${guests} guests).` },
+        { node: 'event_intake_agent', status: 'completed', ms: 120, detail: `Extracted structured fields: ${eventType}, ${dateStr}, ${city}, ${guests} guests.` },
+        { node: 'event_planning_agent', status: 'completed', ms: 140, detail: 'Scoped 4 service categories and milestone timeline (25% / 50% / 25%).' },
+        { node: 'venue_agent', status: 'completed', parallel: true, ms: 240, detail: `Matched ${selectedVenue.name} (listed cap ${selectedVenue.capacityPax}, ${selectedVenue.powerKw} kW, ${selectedVenue.exits} exits).` },
+        { node: 'vendor_agent', status: 'completed', parallel: true, ms: 260, detail: `Matched 4 sample partners in ${vendorCity}${vendorCityIsRegional ? ' (regional hub fallback)' : ''}.` },
+        { node: 'service_agent', status: 'completed', parallel: true, ms: 190, detail: 'Built itemized scope across AV, catering, decor, and photo/film.' },
+        { node: 'availability_agent', status: 'completed', ms: 150, detail: `Checked sample schedule buffers and open slots for ${dateStr}.` },
+        { node: 'budget_agent', status: 'completed', ms: 130, detail: `Calculated totals deterministically (+8% contingency). ${varianceInr >= 0 ? 'Within' : 'Above'} target budget.` },
+        { node: 'space_planner_agent', status: 'completed', ms: 170, detail: 'Drafted stage, seating, aisle & entry zone requirements (planning aid).' },
+        { node: 'engineering_verification_agent', status: conflicts.length ? 'warning' : 'completed', ms: 200, detail: conflicts.length ? `Flagged ${conflicts.length} issue(s): ${conflicts[0].message}` : `No threshold flags: ${totalPowerKw}/${selectedVenue.powerKw} kW power, ${selectedVenue.exits} exits, capacity fits.` },
+        { node: 'technical_review_agent', status: conflicts.length ? 'warning' : 'skipped', ms: conflicts.length ? 150 : 20, detail: conflicts.length ? 'Active: reviewing flagged power/capacity conflict before approval can unlock.' : 'Not needed — no layout or power flags raised.' },
+        { node: 'logistics_agent', status: 'completed', ms: 130, detail: 'Generated load-in to closeout run-of-show (09:00–22:30).' },
+        { node: 'approval_agent', status: canPresentApproval ? 'awaiting_human' : 'blocked_by_curator', ms: 110, detail: canPresentApproval ? 'LangGraph interrupt() ACTIVE — paused until explicit human approval.' : 'Blocked by EventCuratorOversightService until safety/capacity flags clear.' },
+        { node: 'booking_agent', status: 'pending_approval', ms: 0, detail: 'Waiting — creates structured draft RFQs only after human sign-off.' },
+        { node: 'communication_agent', status: 'pending_approval', ms: 0, detail: 'Waiting — sends summary & next steps only after human sign-off.' },
       ],
       rfqPackages: vendors.map((v, i) => ({
         rfqId: `RFQ-${workflowId.slice(-4).toUpperCase()}-0${i + 1}`,
@@ -127,7 +221,7 @@ function runLocalFallback(prompt, overrides = {}, simulateSafetyHold = false, in
         estimatedInr: v.estimatedInr,
         status: 'draft_awaiting_approval',
       })),
-      telemetry: { estimatedInputTokens: 28400, estimatedOutputTokens: 4200, estimatedCostUsd: 0.0068, retries: invalidatedStages.length ? 1 : 0, primaryModel: 'openai/gpt-4o-mini (OpenRouter)', fallbackModel: 'gemini-1.5-flash (auto on 429/5xx)' },
+      telemetry: { nodeCount: 15, estimatedInputTokens: 28400, estimatedOutputTokens: 4200, estimatedCostUsd: 0.0068, retries: safeInvalidated.length ? 1 : 0 },
     },
   };
 }
@@ -144,204 +238,483 @@ async function callAgent(prompt, overrides = {}, simulateSafetyHold = false, inv
   return runLocalFallback(prompt, overrides, simulateSafetyHold, invalidatedStages);
 }
 
+function buildDonutSvg(items, contingencyInr, totalInr) {
+  const segments = [
+    ...items.map((x) => ({ label: x.shortLabel || x.label, amountInr: x.amountInr, color: x.color || '#996515' })),
+    { label: 'Buffer (8%)', amountInr: contingencyInr, color: '#059669' },
+  ];
+  const r = 71;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+  const circles = segments.map((s) => {
+    const len = totalInr > 0 ? (s.amountInr / totalInr) * circ : 0;
+    const svg = `<circle cx="94" cy="94" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+    offset += len;
+    return svg;
+  }).join('');
+
+  return `
+    <div class="donut-wrap">
+      <svg viewBox="0 0 188 188" style="width:188px;height:188px;transform:rotate(-90deg);" aria-label="Estimated budget breakdown chart">
+        <circle cx="94" cy="94" r="${r}" fill="none" stroke="#E8E2D5" stroke-width="18" />
+        ${circles}
+      </svg>
+      <div class="donut-center">
+        <span class="small">Est. total</span>
+        <span class="big">${escapeHtml(fmtShort(totalInr))}</span>
+        <span style="font-size:10.5px;color:var(--text-muted);margin-top:2px;">${currentCurrency}</span>
+      </div>
+    </div>
+  `;
+}
+
+function getEffectiveSteps(p) {
+  return p.steps.map((s) => {
+    if (approvalState === 'approved') {
+      if (s.node === 'approval_agent') return { ...s, status: 'completed', detail: 'Approved by human reviewer — graph resumed.' };
+      if (s.node === 'booking_agent') return { ...s, status: 'completed', ms: 145, detail: `Created ${p.rfqPackages.length} structured draft RFQ packages (test mode).` };
+      if (s.node === 'communication_agent') return { ...s, status: 'completed', ms: 95, detail: 'Summary prepared and ready for JSON export / review.' };
+    }
+    return s;
+  });
+}
+
 function renderResult(resp, showStepsCount = 99) {
   const out = document.getElementById('outputArea');
   const badge = document.getElementById('modeBadge');
-  badge.textContent = resp.mode === 'live_llm' ? `Live LLM · ${resp.provider}` : `Sandbox · ${resp.provider}`;
-  badge.classList.toggle('live', resp.mode === 'live_llm');
-
+  const wfTag = document.getElementById('workflowTag');
   const p = resp.plan;
-  const visibleSteps = p.steps.slice(0, showStepsCount);
-  const doneAll = showStepsCount >= p.steps.length;
 
-  const traceHtml = visibleSteps.map((s) => `
-    <div class="trace-step ${s.status}">
-      <div>
-        <span class="trace-node">${escapeHtml(s.node)}</span>
-        ${s.parallel ? '<span class="trace-tag">PARALLEL Send[]</span>' : ''}
-      </div>
-      <div style="flex:1;color:#E4E4E7;">${escapeHtml(s.detail)} <span style="color:var(--muted);font-size:11.5px;">(${s.ms}ms)</span></div>
-    </div>
-  `).join('');
+  badge.textContent = resp.mode === 'live_llm' ? `Live LLM · ${resp.provider}` : resp.provider;
+  badge.classList.toggle('live', resp.mode === 'live_llm');
+  wfTag.textContent = `${p.workflowId} · ${p.parsed.city}`;
+
+  const steps = getEffectiveSteps(p);
+  const doneAll = showStepsCount >= steps.length;
 
   let gateHtml = '';
   if (doneAll) {
     if (!p.oversight.canPresentApproval && approvalState !== 'approved') {
       gateHtml = `
-        <div class="approval-gate blocked">
-          <strong style="color:#FCA5A5;">⛔ APPROVAL BLOCKED BY CURATOR OVERSIGHT</strong>
-          <p style="font-size:13px;margin:6px 0 12px;color:#FECACA;">${escapeHtml(p.oversight.conflicts.map((c) => c.message).join(' '))}</p>
-          <button class="btn btn-outline btn-sm" onclick="window.__resolveHold()">Resolve Hold &amp; Re-Run Safety Check</button>
+        <div class="gate-card blocked">
+          <strong style="color:var(--danger);">⛔ Approval blocked by safety check</strong>
+          <p>${escapeHtml(p.oversight.conflicts.map((c) => c.message).join(' '))}</p>
+          <div class="gate-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btnResolveHold">Fix &amp; re-run safety check</button>
+          </div>
         </div>`;
     } else if (approvalState === 'approved') {
       gateHtml = `
-        <div class="approval-gate approved">
-          <strong style="color:#6EE7B7;">✅ HUMAN APPROVED — ${p.rfqPackages.length} RFQ PACKAGES DISPATCHED (TEST MODE)</strong>
-          <p style="font-size:13px;margin:6px 0 12px;color:#D1FAE5;">Workflow <code>${escapeHtml(p.workflowId)}</code> resumed via simulated <code>POST /api/agent/approve</code>. Structured RFQ drafts created (no real money moved).</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-gold btn-sm" onclick="window.__downloadJson()">⬇ Download Event Plan + RFQs (JSON)</button>
-            <button class="btn btn-outline btn-sm" onclick="window.__resetDemo()">Start New Brief</button>
+        <div class="gate-card approved">
+          <strong style="color:var(--emerald);">✓ Approved — ${p.rfqPackages.length} draft quote requests ready (test mode)</strong>
+          <p>Workflow <code>${escapeHtml(p.workflowId)}</code> resumed after your sign-off. No real bookings or money moved in this sandbox.</p>
+          <div class="gate-actions">
+            <button type="button" class="btn btn-ink btn-sm" id="btnDownloadJson">Download plan &amp; RFQs (JSON)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetDemo">Plan another event</button>
           </div>
         </div>`;
     } else {
       gateHtml = `
-        <div class="approval-gate">
-          <strong style="color:var(--gold-bright);">⏸ HUMAN-IN-THE-LOOP APPROVAL GATE (LangGraph <code>interrupt()</code>)</strong>
-          <p style="font-size:13px;margin:6px 0 12px;color:#FDE68A;">Graph execution is suspended and persisted. No venue booking or vendor RFQ is sent until you explicitly approve.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-success btn-sm" onclick="window.__approvePlan()">✓ Approve &amp; Dispatch ${p.rfqPackages.length} RFQs</button>
-            <button class="btn btn-danger btn-sm" onclick="window.__triggerHoldDemo()">Test Safety Hold</button>
-            <button class="btn btn-outline btn-sm" onclick="window.__downloadJson()">Export Draft JSON</button>
+        <div class="gate-card">
+          <strong style="color:#78350F;">⏸ Waiting for your approval (Human-in-the-Loop)</strong>
+          <p>Nothing is sent to any venue or vendor yet. Review the estimate above, test a safety hold, or approve to create draft quote requests.</p>
+          <div class="gate-actions">
+            <button type="button" class="btn btn-success btn-sm" id="btnApprovePlan">✓ Approve &amp; prepare ${p.rfqPackages.length} draft RFQs</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btnTestHold">Test safety hold</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnDownloadJson">Export draft JSON</button>
           </div>
         </div>`;
     }
   }
 
-  out.innerHTML = `
-    <div class="trace-list">${traceHtml}</div>
-    ${doneAll ? `
-      <div class="result-panel">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold-bright);margin-bottom:6px;">Executive Summary · ${escapeHtml(p.parsed.city)} · ${p.parsed.guests} Guests · ${escapeHtml(p.parsed.dateStr)}</div>
-        <p style="margin:0 0 16px;font-size:14.5px;color:#E4E4E7;">${escapeHtml(resp.executiveSummary)}</p>
+  const targetDisplay = Math.round(p.budget.targetInr * CURRENCY[currentCurrency].rate);
 
-        <div class="grid-2" style="gap:14px;margin-bottom:16px;">
-          <div style="background:#070709;border:1px solid var(--border);border-radius:12px;padding:14px;">
-            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Matched Venue</div>
-            <div style="font-size:16px;font-weight:700;margin-top:4px;">${escapeHtml(p.selectedVenue.name)}</div>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">${escapeHtml(p.selectedVenue.spaceType)} · Cap ${p.selectedVenue.capacityPax} · ${p.selectedVenue.powerKw} kW · ${p.selectedVenue.exits} exits</div>
-          </div>
-          <div style="background:#070709;border:1px solid var(--border);border-radius:12px;padding:14px;">
-            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Engineering Check</div>
-            <div style="font-size:16px;font-weight:700;margin-top:4px;color:${p.oversight.canPresentApproval ? '#34D399' : '#FCA5A5'};">${p.oversight.canPresentApproval ? 'ALL CHECKS PASSED' : 'HOLD FLAGGED'}</div>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">Power: ${p.engineering.totalPowerKw} kW / ${p.engineering.venuePowerKw} kW · Capacity: ${p.engineering.capacityOk ? 'OK' : 'Exceeded'}</div>
-          </div>
+  if (currentView === 'trace') {
+    const traceHtml = steps.slice(0, showStepsCount).map((s, idx) => `
+      <div class="trace-step ${escapeHtml(s.status)}">
+        <div style="min-width:190px;">
+          <span style="font-size:11px;color:var(--text-muted);margin-right:4px;">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="trace-node">${escapeHtml(s.node)}</span>
+          ${s.parallel ? '<span class="tag-par">Send[]</span>' : ''}
         </div>
-
-        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold-bright);margin-bottom:6px;">Deterministic Budget Breakdown (${currentCurrency})</div>
-        ${p.budget.lineItems.map((li) => `<div class="budget-row"><span>${escapeHtml(li.label)}</span><strong>${fmtMoney(li.amountInr)}</strong></div>`).join('')}
-        <div class="budget-row"><span>Contingency Buffer (8%)</span><strong>${fmtMoney(p.budget.contingencyInr)}</strong></div>
-        <div class="budget-row total"><span>Total Estimated Cost</span><span>${fmtMoney(p.budget.totalInr)}</span></div>
-        <div style="font-size:12px;color:${p.budget.varianceInr >= 0 ? '#34D399' : '#FCD34D'};text-align:right;margin-top:2px;">
-          Target: ${fmtMoney(p.budget.targetInr)} · ${p.budget.varianceInr >= 0 ? 'Under budget by ' : 'Over budget by '}${fmtMoney(Math.abs(p.budget.varianceInr))}
-        </div>
-
-        <div class="replan-bar">
-          <div>
-            <label>Test Stage Invalidation — Guests</label>
-            <input id="replanGuests" type="number" min="20" max="5000" value="${p.parsed.guests}" />
-          </div>
-          <div>
-            <label>City</label>
-            <select id="replanCity">
-              ${['Dubai', 'Abu Dhabi', 'Raipur', 'Mumbai', 'Delhi NCR', 'Jaipur', 'Bengaluru'].map((c) => `<option ${c === p.parsed.city ? 'selected' : ''}>${c}</option>`).join('')}
-            </select>
-          </div>
-          <button class="btn btn-outline btn-sm" onclick="window.__replan()" style="height:42px;">Re-Plan &amp; Invalidate Downstream ↻</button>
-        </div>
-
-        ${gateHtml}
-
-        <div class="telemetry-bar">
-          <span>workflow: ${escapeHtml(p.workflowId)}</span>
-          <span>tokens: ~${p.telemetry.estimatedInputTokens.toLocaleString()} in / ${p.telemetry.estimatedOutputTokens.toLocaleString()} out</span>
-          <span>est. LLM cost: ~$${p.telemetry.estimatedCostUsd.toFixed(4)}</span>
-          <span>retries: ${p.telemetry.retries}</span>
+        <div style="flex:1;color:var(--text-secondary);">
+          ${escapeHtml(s.detail)}
+          ${s.ms ? `<span style="color:var(--text-muted);font-size:11px;"> (${s.ms}ms)</span>` : ''}
         </div>
       </div>
-    ` : ''}
-  `;
+    `).join('');
+
+    out.innerHTML = `
+      <div class="trace-list">${traceHtml}</div>
+      ${doneAll ? `<div style="margin-top:16px;">${gateHtml}</div>` : ''}
+      <div class="telemetry-bar">
+        <span>nodes: ${p.telemetry.nodeCount}</span>
+        <span>tokens: ~${p.telemetry.estimatedInputTokens.toLocaleString()} in / ${p.telemetry.estimatedOutputTokens.toLocaleString()} out</span>
+        <span>est. cost: ~$${p.telemetry.estimatedCostUsd.toFixed(4)}</span>
+        <span>retries: ${p.telemetry.retries}</span>
+      </div>
+    `;
+  } else {
+    const budgetRows = p.budget.lineItems.map((li) => `
+      <div class="budget-row">
+        <span class="dot-lbl"><span class="color-dot" style="background:${escapeHtml(li.color || '#996515')};"></span><span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(li.label)}</span></span>
+        <strong style="white-space:nowrap;">${escapeHtml(fmtMoney(li.amountInr))}</strong>
+      </div>
+    `).join('');
+
+    const milestonesHtml = (p.milestones || []).map((m) => `
+      <div style="flex:1;min-width:105px;background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:10px 12px;">
+        <div style="font-size:10.5px;font-weight:800;color:var(--accent-dark);text-transform:uppercase;letter-spacing:0.08em;">${m.pct}% · ${escapeHtml(m.label)}</div>
+        <div style="font-family:'Sora',sans-serif;font-size:14.5px;font-weight:800;margin-top:2px;">${escapeHtml(fmtMoney(m.amountInr))}</div>
+        <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(m.note)}</div>
+      </div>
+    `).join('');
+
+    out.innerHTML = `
+      <div class="summary-box">
+        <div class="kicker" style="font-size:10px;margin-bottom:5px;">Plain-English Summary · ${escapeHtml(p.parsed.city)} · ${p.parsed.guests.toLocaleString('en-US')} guests · ${escapeHtml(p.parsed.dateStr)}</div>
+        <p style="font-size:14.5px;color:var(--text);line-height:1.55;">${escapeHtml(resp.executiveSummary)}</p>
+      </div>
+
+      <div class="info-pair">
+        <div class="info-tile">
+          <div class="lbl">Suggested venue (sample)</div>
+          <div class="val">${escapeHtml(p.selectedVenue.name)}</div>
+          <div class="sub">${escapeHtml(p.selectedVenue.spaceType)} · Listed cap ${p.selectedVenue.capacityPax} · ${p.selectedVenue.powerKw} kW · ${p.selectedVenue.exits} exits</div>
+        </div>
+        <div class="info-tile">
+          <div class="lbl">Layout &amp; load check (planning aid)</div>
+          <div class="val ${p.oversight.canPresentApproval ? 'status-ok' : 'status-warn'}">${p.oversight.canPresentApproval ? 'No flags raised' : 'Review needed'}</div>
+          <div class="sub">Power: ${p.engineering.totalPowerKw}/${p.engineering.venuePowerKw} kW · Capacity: ${p.engineering.capacityOk ? 'Fits' : 'Exceeded'}</div>
+        </div>
+      </div>
+
+      <div class="donut-grid">
+        ${buildDonutSvg(p.budget.lineItems, p.budget.contingencyInr, p.budget.totalInr)}
+        <div>
+          <div class="kicker" style="font-size:10px;margin-bottom:6px;">Itemized estimate (${currentCurrency})</div>
+          ${budgetRows}
+          <div class="budget-row">
+            <span class="dot-lbl"><span class="color-dot" style="background:#059669;"></span>Contingency buffer (8%)</span>
+            <strong>${escapeHtml(fmtMoney(p.budget.contingencyInr))}</strong>
+          </div>
+          <div class="budget-row total">
+            <span>Estimated total</span>
+            <span>${escapeHtml(fmtMoney(p.budget.totalInr))}</span>
+          </div>
+          <div style="font-size:12px;font-weight:600;text-align:right;margin-top:4px;color:${p.budget.varianceInr >= 0 ? 'var(--emerald)' : 'var(--amber)'};">
+            Target ${escapeHtml(fmtMoney(p.budget.targetInr))} · ${p.budget.varianceInr >= 0 ? 'Under by ' : 'Over by '}${escapeHtml(fmtMoney(Math.abs(p.budget.varianceInr)))}
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;">${milestonesHtml}</div>
+
+      <div class="replan-bar">
+        <div>
+          <label for="replanGuests">Change guests</label>
+          <input id="replanGuests" type="number" min="20" max="5000" value="${p.parsed.guests}" />
+        </div>
+        <div>
+          <label for="replanCity">City</label>
+          <select id="replanCity">
+            ${SUPPORTED_CITIES.map((c) => `<option ${c === p.parsed.city ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label for="replanBudget">Target (${currentCurrency})</label>
+          <input id="replanBudget" type="number" min="1000" value="${targetDisplay}" />
+        </div>
+        <button id="btnReplan" type="button" class="btn btn-outline btn-sm" style="height:42px;">Re-plan ↻</button>
+      </div>
+
+      ${gateHtml}
+
+      <p style="font-size:11.5px;color:var(--text-muted);margin-top:12px;">
+        ${p.vendorCityIsRegional ? `Partner note: sample partners shown from nearby hub (${escapeHtml(p.vendorCity)}). ` : ''}
+        Sample demo data only — confirm real availability, pricing, and safety requirements before paying any advance.
+      </p>
+    `;
+  }
+
+  // Bind dynamic buttons cleanly (no inline onclick globals needed)
+  document.getElementById('btnApprovePlan')?.addEventListener('click', () => {
+    approvalState = 'approved';
+    renderResult(lastResponse, 99);
+  });
+  document.getElementById('btnTestHold')?.addEventListener('click', () => {
+    document.getElementById('safetyToggle').checked = true;
+    runWorkflow(
+      { city: p.parsed.city, guests: p.parsed.guests, budgetInr: p.parsed.budgetInr },
+      ['engineering_verification', 'technical_review', 'approval']
+    );
+  });
+  document.getElementById('btnResolveHold')?.addEventListener('click', () => {
+    document.getElementById('safetyToggle').checked = false;
+    runWorkflow(
+      { city: p.parsed.city, guests: Math.min(p.parsed.guests, p.selectedVenue.capacityPax), budgetInr: p.parsed.budgetInr },
+      ['engineering_verification', 'technical_review', 'approval']
+    );
+  });
+  document.getElementById('btnReplan')?.addEventListener('click', () => {
+    const newGuests = Math.max(20, Math.min(5000, Number(document.getElementById('replanGuests').value) || p.parsed.guests));
+    const newCity = document.getElementById('replanCity').value;
+    const budgetChangedCity = newCity !== p.parsed.city;
+    const rawTarget = Number(document.getElementById('replanBudget').value);
+    const nextBudgetInr = (!budgetChangedCity && Number.isFinite(rawTarget) && rawTarget > 0)
+      ? Math.round(rawTarget / CURRENCY[currentCurrency].rate)
+      : (DEFAULT_CITY_BUDGET_INR[newCity] || p.parsed.budgetInr);
+    runWorkflow(
+      { city: newCity, guests: newGuests, budgetInr: nextBudgetInr },
+      ['specialist_search', 'availability', 'budget', 'engineering', 'approval']
+    );
+  });
+  document.getElementById('btnResetDemo')?.addEventListener('click', () => {
+    document.getElementById('safetyToggle').checked = false;
+    runWorkflow();
+  });
+  document.getElementById('btnDownloadJson')?.addEventListener('click', () => {
+    if (!lastResponse) return;
+    const blob = new Blob([JSON.stringify(lastResponse, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${lastResponse.plan.workflowId}-eventalogy-plan.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
 
 async function runWorkflow(overrides = {}, invalidatedStages = []) {
+  const token = ++activeRunToken;
   const prompt = document.getElementById('briefInput').value.trim();
   const simHold = document.getElementById('safetyToggle').checked;
   const btn = document.getElementById('runBtn');
   btn.disabled = true;
-  btn.textContent = 'Running 15-node agent graph...';
+  btn.textContent = 'Planning your event...';
   approvalState = 'pending';
 
   const resp = await callAgent(prompt, overrides, simHold, invalidatedStages);
+  if (token !== activeRunToken) return;
   lastResponse = resp;
 
-  // Crisp staged animation showing parallel fan-out clearly for judges
-  for (let i = 1; i <= resp.plan.steps.length; i++) {
-    renderResult(resp, i);
-    await new Promise((res) => setTimeout(res, 190));
+  if (currentView === 'trace') {
+    for (let i = 1; i <= resp.plan.steps.length; i++) {
+      if (token !== activeRunToken) return;
+      renderResult(resp, i);
+      await new Promise((r) => setTimeout(r, 95));
+    }
+  } else {
+    renderResult(resp, 99);
   }
   btn.disabled = false;
-  btn.textContent = 'Run 15-Node Agent Workflow →';
+  btn.textContent = 'Run AI Event Planner →';
 }
 
-window.__approvePlan = () => {
-  approvalState = 'approved';
-  if (lastResponse) renderResult(lastResponse, 99);
-};
-window.__triggerHoldDemo = () => {
-  document.getElementById('safetyToggle').checked = true;
-  runWorkflow(lastResponse ? { city: lastResponse.plan.parsed.city, guests: lastResponse.plan.parsed.guests, budgetInr: lastResponse.plan.parsed.budgetInr } : {}, ['engineering_verification', 'approval']);
-};
-window.__resolveHold = () => {
-  document.getElementById('safetyToggle').checked = false;
-  runWorkflow(lastResponse ? { city: lastResponse.plan.parsed.city, guests: Math.min(lastResponse.plan.parsed.guests, lastResponse.plan.selectedVenue.capacityPax), budgetInr: lastResponse.plan.parsed.budgetInr } : {}, ['engineering_verification', 'approval']);
-};
-window.__replan = () => {
-  const guests = Number(document.getElementById('replanGuests').value) || 300;
-  const city = document.getElementById('replanCity').value;
-  runWorkflow({ city, guests, budgetInr: lastResponse.plan.parsed.budgetInr }, ['specialist_search', 'availability', 'budget', 'engineering', 'approval']);
-};
-window.__resetDemo = () => {
-  document.getElementById('safetyToggle').checked = false;
-  runWorkflow();
-};
-window.__downloadJson = () => {
-  if (!lastResponse) return;
-  const blob = new Blob([JSON.stringify(lastResponse, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${lastResponse.plan.workflowId}-eventalogy-plan.json`;
-  a.click();
-};
+// ─── Hero Studio Preview Card (mirrors eventalogy.com auto-cycling card) ───
+const PREVIEW_ORDER = ['plan', 'matches', 'budget'];
+let previewIdx = 0;
+let previewAuto = true;
 
-// Populate 13-prompt Agent Card & 12-section Business Canvas
+function renderHeroPreview(tab) {
+  const stage = document.getElementById('studioStage');
+  document.querySelectorAll('.studio-tabs button').forEach((b) => {
+    const active = b.dataset.preview === tab;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  if (tab === 'plan') {
+    stage.innerHTML = `
+      <div class="chat-user">Plan a 350-guest Dubai AI Summit on 18 Feb 2027 with an AED 220K budget.</div>
+      <div class="chat-agent">
+        <div style="font-weight:700;color:#D4AF37;margin-bottom:4px;">✦ Sample plan preview</div>
+        Matched <strong>Marina Horizon Courtyard</strong>, 4 service partners, itemized AED budget &amp; load check — waiting for your approval before sending any quote request.
+      </div>
+      <div class="chip-row">
+        <span class="chip-dark">✓ Venue matched</span>
+        <span class="chip-dark">✓ Budget split</span>
+        <span class="chip-dark">⏸ Human approval</span>
+      </div>`;
+  } else if (tab === 'matches') {
+    stage.innerHTML = [
+      ['Marina Horizon Courtyard', 'Dubai · Listed cap 450 · 120 kW', 'Sample venue'],
+      ['Emirates Sound & Rigging Co.', 'Dubai · Audio, Lighting & LED', 'Open slot'],
+      ['Saffron & Gold Culinary', 'Dubai · Catering & Hospitality', 'Open slot'],
+    ].map(([t, s, tag]) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.06);margin-bottom:9px;">
+        <div><div style="font-size:12.5px;font-weight:700;color:#FFFFFF;">${escapeHtml(t)}</div><div style="font-size:11px;color:rgba(255,255,255,0.58);">${escapeHtml(s)}</div></div>
+        <span style="font-size:10px;font-weight:700;color:#D4AF37;white-space:nowrap;">${escapeHtml(tag)}</span>
+      </div>`).join('');
+  } else {
+    stage.innerHTML = [
+      ['Venue & space', 32, '#D4AF37'],
+      ['Catering & hospitality', 28, '#FFFFFF'],
+      ['Stage, audio & LED', 24, '#C59B27'],
+      ['Buffer & contingency', 8, '#34D399'],
+    ].map(([lbl, pct, col]) => `
+      <div class="mini-bar-row">
+        <div class="top"><span>${lbl}</span><span>${pct}%</span></div>
+        <div class="mini-track"><div class="mini-fill" style="width:${pct}%;background:${col};"></div></div>
+      </div>`).join('') + `<p style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:8px;">Milestones: 25% booking · 50% production · 25% event day</p>`;
+  }
+}
+
+// ─── Timeline (Gantt) + Escrow Callout ───
+const TIMELINE = [
+  { num: 'Step 01', title: 'Brief & Shortlist', start: 0, width: 25, owner: 'AI + You', handles: 'Structures date, city, guest count, and budget — matching sample venues and partners in parallel.', approval: 'Review the shortlist and change guests or city anytime.' },
+  { num: 'Step 02', title: 'Budget & Safety Check', start: 20, width: 24, owner: 'Rules Engine', handles: 'Computes itemized costs in code (no LLM math) and flags power or capacity issues as a planning aid.', approval: 'Resolve any flagged issue before moving forward.' },
+  { num: 'Step 03', title: 'Human Approval Gate', start: 42, width: 22, owner: 'You', handles: 'LangGraph pauses cleanly and saves state in Firestore — zero emails or quote requests go out silently.', approval: 'Click Approve when the plan looks right.' },
+  { num: 'Step 04', title: 'Draft Quotes & 3D', start: 62, width: 22, owner: 'Studio + Partners', handles: 'Creates structured draft quote requests and opens the 3D Event Studio for stage & seating walkthroughs.', approval: 'Compare written quotes and lock the 25% booking step.' },
+  { num: 'Step 05', title: 'Event Day & Closeout', start: 80, width: 20, owner: 'Coordinator', handles: 'Tracks load-in, sound check, guest flow, and invoices inside one run-of-show.', approval: 'Sign off completion to unlock the final 25% milestone.' },
+];
+let ganttIdx = 0;
+
+function renderGantt() {
+  document.getElementById('ganttList').innerHTML = TIMELINE.map((t, i) => `
+    <button type="button" class="gantt-row ${i === ganttIdx ? 'active' : ''}" data-gantt="${i}">
+      <div>
+        <div class="gantt-phase-num">${t.num}</div>
+        <div class="gantt-title">${t.title}</div>
+      </div>
+      <div class="gantt-track">
+        <div class="gantt-bar" style="left:${t.start}%;width:${t.width}%;">${t.owner}</div>
+      </div>
+    </button>
+  `).join('');
+  const cur = TIMELINE[ganttIdx];
+  document.getElementById('ganttDetail').innerHTML = `
+    <div><h4>What Eventalogy prepares</h4><p>${cur.handles}</p></div>
+    <div><h4>What stays in your control</h4><p>${cur.approval}</p></div>
+  `;
+  document.querySelectorAll('.gantt-row').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ganttIdx = Number(btn.dataset.gantt);
+      renderGantt();
+    });
+  });
+}
+
+const ESCROW_NODES = [
+  { phase: 'Booking (25%)', step: '25% total', detail: 'Locked only after scope & written quotes are approved by you.' },
+  { phase: 'Production (50%)', step: '75% total', detail: 'Released after layout, AV, and readiness checks pass.' },
+  { phase: 'Event Day (25%)', step: '100% total', detail: 'Final payout settles only after you sign off completion.' },
+];
+
+function renderEscrowCallout(idx) {
+  const n = ESCROW_NODES[idx] || ESCROW_NODES[1];
+  document.getElementById('escrowCallout').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+      <span style="color:#D4AF37;">${n.phase}</span>
+      <span style="font-family:monospace;color:#FFFFFF;">${n.step}</span>
+    </div>
+    <p style="font-size:12.5px;color:rgba(255,255,255,0.75);margin-top:6px;">${n.detail}</p>
+  `;
+}
+
+// ─── Reference Tabs & FAQ Data ───
 const AGENT_CARD = [
-  ['1. Defined Task', 'End-to-end event planning, live venue/vendor sourcing, availability check, deterministic budgeting, 3D layout drafting, safety review, human-approved RFQ dispatch & booking tracking.'],
-  ['2. Trigger', 'Event brief or change request in AI Workspace / Stud chat, WhatsApp/Instagram webhook, or external MCP tool call (/mcp).'],
-  ['3. Workflow', 'Orchestrator → Intake → Planning → Parallel Send[] (Venue, Vendor, Service) → Availability → Budget → Engineering Review → Logistics → interrupt() Approval → Booking/RFQ → Communication.'],
-  ['4. Tools & Integrations', 'OpenRouter (gpt-4o-mini default), Gemini fallback, LangGraph + FirestoreCheckpointer, Firebase Auth/Firestore (user-data), Python/OpenCV blueprint extractor, Razorpay/RazorpayX, MCP SDK.'],
-  ['5. Data Sources', 'Production Firestore user-data: 31,041 venues, 9,257 vendors, 238 locations, packages, equipment kits, availability configs, bookings & audit logs.'],
+  ['1. Defined Task', 'Plan events end-to-end: match venues & partners, check slots, build budgets, draft 3D layouts, flag safety issues, wait for approval, and prepare quote requests.'],
+  ['2. Trigger', 'Event brief or change request in the Workspace / Stud chat, WhatsApp/Instagram webhook, or external MCP call (/mcp).'],
+  ['3. Workflow', 'Orchestrator → Intake → Planning → Parallel Send[] (Venue, Vendor, Service) → Availability → Budget → Space/Engineering → Logistics → interrupt() Approval → Booking/Comms.'],
+  ['4. Tools & Integrations', 'OpenRouter (openai/gpt-4o-mini default), Google Gemini fallback, LangGraph + FirestoreCheckpointer, Firebase Auth/Firestore, OpenCV blueprint extractor, Razorpay test mode, MCP SDK.'],
+  ['5. Data Sources', 'Production Firestore user-data: 31,041 venues, 9,257 partners, 238 locations, packages, schedules & audit logs. (Sample subset used in this zero-login sandbox.)'],
   ['6. Shape (Multi-Agent)', '15 LangGraph nodes in a hub-and-spoke + parallel fan-out graph (orchestrator + 14 specialists).'],
-  ['7. Human Approval Points', 'LangGraph interrupt() plan approval · Curator safety hold · RFQ accept/decline · Settlement payout & refund approval · Vendor gear/profile verification.'],
-  ['8. When Unsure or Fails', 'Auto-fallback OpenRouter → Gemini on 429/5xx · Safe clarification prompt on malformed edits · Safety hold blocks unsafe approvals · Fail-closed webhooks (400).'],
-  ['9. Data Handling', 'Strict Firebase Auth (no anonymous access), custom role claims, separated Partner app, IDOR guards, scoped header-only MCP keys, immutable audit_logs, consent banner.'],
-  ['10. Cost Per Task', '~$0.006–$0.012 primary LLM (gpt-4o-mini) + fallback if triggered + Cloud Run/Firestore amortized = ~$0.015–$0.15 USD blended per completed plan.'],
-  ['11. Built vs. Planned', 'Built: 15-agent LangGraph runtime, 40K+ live DB, 3D Studio, Partner Portal, MCP server, 262/262 Jest tests. Planned: sub-30s latency, UAE localization & live RazorpayX payouts.'],
-  ['12. Limitations', 'Live QA runs take ~80–120s (optimizing). Test-mode payments for judging. Sample inventory in standalone sandbox. Minor category dedupe queued.'],
-  ['13. Links', 'eventalogy.com · eventalogy.com/studio/index.html · eventalogy-brand-kit.vercel.app · 14-slide Canva Pitch Deck.'],
+  ['7. Human Approval Points', 'True LangGraph interrupt() plan approval · Curator safety hold · Quote accept/decline · Milestone payout & refund sign-off.'],
+  ['8. When Unsure or Fails', 'Auto-fallback OpenRouter → Gemini on 429/5xx · Clarifies malformed edits · Blocks unsafe plans via safety hold · Fail-closed webhooks (400).'],
+  ['9. Data Handling', 'Strict Firebase Auth, role claims (client/vendor/admin), separated Partner app, IDOR checks on RFQ/Settlement routes, scoped header-only MCP keys, immutable audit logs.'],
+  ['10. Cost Per Task (Est.)', '~$0.006–$0.012 primary LLM (gpt-4o-mini) + fallback if triggered + Cloud Run/Firestore amortized = ~$0.015–$0.15 USD blended per completed plan.'],
+  ['11. Built vs. Planned', 'Built: 15-node runtime, 40K+ DB, website, 3D Studio, Partner codebase, /mcp server, 262/262 Jest tests. Planned: Cloud Run redeploy, sub-30s streaming, UAE rollout.'],
+  ['12. Limitations', 'Live QA runs take ~80–120s (optimizing). Test-mode payments for judging. Sample data in this sandbox. Minor duplicate categories queued for cleanup.'],
+  ['13. Links', 'eventalogy.com · eventalogy.com/studio/3d · eventalogy-brand-kit.vercel.app · 14-slide Canva Pitch Deck.'],
 ];
 
 const BIZ_CANVAS = [
-  ['1. Problem', 'Fragmented event sourcing across 15 chats, on-site layout surprises, stale quotes on changes, and advance payment risk.'],
-  ['2. Market Opportunity', 'Massive fragmented event, wedding & corporate MICE economy across India and the Dubai/UAE destination-event corridor.'],
-  ['3. Solution', 'One multi-agent workspace taking a brief through live sourcing, 3D engineering, human approval & escrow-ready RFQs.'],
-  ['4. Current Solutions', 'Listing directories stop at phone numbers; chatbots hallucinate prose; legacy enterprise tools ignore physical production.'],
-  ['5. Target Audience', 'Corporate event teams, agencies, concert producers, luxury hosts/families, venues & verified production vendors.'],
-  ['6. Ideal Persona', 'Event manager running 200–1,000+ pax multi-vendor events & AV/venue owners handling 10–30 weekly RFQs.'],
-  ['7. Differentiators', '15-node LangGraph re-planning + deterministic engineering/safety solvers + 3D Studio + Partner Portal + open MCP server.'],
-  ['8. Competitors', 'WedMeGood/VenueLook (directories), raw ChatGPT/Gemini (prose only), Cvent/Bizzabo (registration focus, weak on production BOM).'],
-  ['9. Go-To-Market', 'India density first (free 3D Studio + Partner trust cards + SEO), expanding to Dubai/UAE MICE & destination weddings in Months 4–6.'],
-  ['10. Commercial Model', 'Booking/escrow commission + Pro Studio/Enterprise SaaS + Partner Growth tier (~$0.015–$0.15 blended AI COGS/task).'],
-  ['11. Operational Model', 'OpenRouter → Gemini fallback, Cloud Run + FirestoreCheckpointer, Firebase Auth + IDOR guards, 262/262 Jest tests.'],
-  ['12. Partners & Scale', 'Google Cloud/Firebase, OpenRouter/Gemini, Razorpay/RazorpayX, Vercel, Meta APIs, regional venues & UAE PSP partner.'],
+  ['1. Problem', 'Event planning still breaks across 15 chats, stale quotes when guest counts change, on-site layout surprises, and upfront cash advance risk.'],
+  ['2. Market Opportunity', 'Large fragmented weddings, concerts & corporate MICE economy across India and the Dubai/UAE destination-event corridor.'],
+  ['3. Solution', 'One workspace turning a plain brief into matched venues/partners, itemized budgets, 3D preview, planning checks, and human-approved quote requests.'],
+  ['4. Current Solutions', 'Listing sites stop at phone numbers; generic chatbots invent options without real inventory; enterprise tools focus on registration, not production.'],
+  ['5. Target Audience', 'Corporate event teams, agencies, concert producers, families/hosts, venues, and production partners.'],
+  ['6. Ideal Persona', 'Event manager running 200–1,000+ guest multi-vendor events, and venue/AV owners handling 10–30 weekly quote requests.'],
+  ['7. Differentiators', '15-node LangGraph re-planning + deterministic budget/layout rules + 3D Studio + separated Partner app + open MCP server.'],
+  ['8. Competitors', 'Listing directories (static), raw ChatGPT/Gemini (prose only), legacy enterprise ops (registration focus, weak production BOM).'],
+  ['9. Go-To-Market', 'India density first (free 3D Studio, partner share cards, SEO), expanding to Dubai/UAE destination weddings & MICE in Months 4–6.'],
+  ['10. Commercial Model', 'Booking/escrow fee + Pro Studio/Enterprise SaaS + optional Partner Growth tier. (Pilot model — zero revenue claimed today.)'],
+  ['11. Operational Model', 'OpenRouter → Gemini fallback, Cloud Run + FirestoreCheckpointer, strict Auth/IDOR guards, 262/262 Jest tests.'],
+  ['12. Partners & Scale', 'Google Cloud/Firebase, OpenRouter/Gemini, Razorpay, Vercel, Meta APIs, regional venues & UAE licensed PSP partner.'],
 ];
 
-document.getElementById('agentCardGrid').innerHTML = AGENT_CARD.map(([t, d]) => `<div class="card"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(d)}</p></div>`).join('');
-document.getElementById('bizCanvasGrid').innerHTML = BIZ_CANVAS.map(([t, d]) => `<div class="card"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(d)}</p></div>`).join('');
+const FAQS = [
+  ['Is this sandbox using live AI or sample data?', 'By default it runs a clearly labelled Demo Sandbox over curated sample data so judges get instant, zero-login results. Adding OPENROUTER_API_KEY or GEMINI_API_KEY in Vercel switches summaries to live LLM calls automatically. Production Firestore holds 31,041 venues and 9,257 partners.'],
+  ['What makes Eventalogy different from ChatGPT or a directory?', 'A directory only lists phone numbers; a chatbot writes text with no real workflow state. Eventalogy coordinates 15 specialized LangGraph steps, computes budgets in code, re-plans downstream when you change guests or city, and pauses at a human approval gate before anything is sent.'],
+  ['Are the listed venues and partners guaranteed or pre-verified?', 'No. Following the same honest policy as eventalogy.com, listing details are shared by venues and partners. Confirm availability, pricing, documents, and terms directly before paying any advance.'],
+  ['How are payments handled during judging?', 'Payments and 25/50/25 milestone releases run strictly in test/escrow-boundary mode for competition judging. No real money moves when you click Approve here.'],
+  ['Are the safety & layout checks a substitute for licensed engineers?', 'No — they are a planning aid that flags capacity, egress, and power thresholds early so teams catch surprises before booking. Always confirm final safety requirements with licensed professionals and the venue.'],
+  ['Where are the 3D Event Studio and Partner app?', 'The 3D Event Studio is live at eventalogy.com/studio/3d and the Web Studio at eventalogy.com/studio/index.html. The Partner Portal runs separately with dedicated partner auth so client and vendor accounts never mix.'],
+];
 
-// Wire buttons & tabs
+// ─── Initialize UI ───
+document.getElementById('marqueeTrack').innerHTML = [...PARTNER_LOGOS, ...PARTNER_LOGOS].map((p) => `
+  <div class="partner-tile" title="${escapeHtml(p.name)}">
+    <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.name)}" />
+    <span>${escapeHtml(p.name)}</span>
+  </div>
+`).join('');
+
+document.getElementById('agentCardGrid').innerHTML = AGENT_CARD.map(([t, d]) => `<div class="ref-card"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(d)}</p></div>`).join('');
+document.getElementById('bizCanvasGrid').innerHTML = BIZ_CANVAS.map(([t, d]) => `<div class="ref-card"><h3>${escapeHtml(t)}</h3><p>${escapeHtml(d)}</p></div>`).join('');
+document.getElementById('faqList').innerHTML = FAQS.map(([q, a], i) => `
+  <div class="faq-item ${i === 0 ? 'open' : ''}">
+    <button type="button" class="faq-q" aria-expanded="${i === 0}">
+      <span>${escapeHtml(q)}</span><span class="faq-chev">▾</span>
+    </button>
+    <div class="faq-a">${escapeHtml(a)}</div>
+  </div>
+`).join('');
+
+document.querySelectorAll('.faq-q').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const isOpen = item.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(isOpen));
+  });
+});
+
+// Wire Hero Studio Preview
+renderHeroPreview('plan');
+setInterval(() => {
+  if (!previewAuto || document.hidden) return;
+  previewIdx = (previewIdx + 1) % PREVIEW_ORDER.length;
+  renderHeroPreview(PREVIEW_ORDER[previewIdx]);
+}, 4500);
+
+document.querySelectorAll('.studio-tabs button').forEach((b) => {
+  b.addEventListener('click', () => {
+    previewAuto = false;
+    document.getElementById('previewPauseBtn').textContent = '▶';
+    previewIdx = PREVIEW_ORDER.indexOf(b.dataset.preview);
+    renderHeroPreview(b.dataset.preview);
+  });
+});
+document.getElementById('previewPauseBtn').addEventListener('click', (e) => {
+  previewAuto = !previewAuto;
+  e.currentTarget.textContent = previewAuto ? '❚❚' : '▶';
+});
+
+// Wire Gantt & Escrow
+renderGantt();
+renderEscrowCallout(1);
+document.querySelectorAll('.escrow-node').forEach((node) => {
+  node.addEventListener('click', () => renderEscrowCallout(Number(node.dataset.idx)));
+});
+
+// Wire Sandbox controls
 document.getElementById('runBtn').addEventListener('click', () => runWorkflow());
 document.querySelectorAll('.preset-btn').forEach((b) => {
   b.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
     document.getElementById('briefInput').value = b.dataset.prompt;
+    document.getElementById('safetyToggle').checked = false;
     runWorkflow();
   });
 });
@@ -353,11 +726,50 @@ document.querySelectorAll('.currency-switch button').forEach((btn) => {
     if (lastResponse) renderResult(lastResponse, 99);
   });
 });
+document.querySelectorAll('.view-switch button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-switch button').forEach((x) => {
+      x.classList.remove('active');
+      x.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    currentView = btn.dataset.view;
+    if (lastResponse) renderResult(lastResponse, 99);
+  });
+});
 document.querySelectorAll('.tab-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach((x) => {
+      x.classList.remove('active');
+      x.setAttribute('aria-selected', 'false');
+    });
     document.querySelectorAll('.tab-pane').forEach((x) => x.classList.remove('active'));
     btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
     document.getElementById(btn.dataset.tab).classList.add('active');
   });
 });
+
+// Mobile menu & scroll progress bar
+const navToggle = document.getElementById('navToggle');
+const mobileDrawer = document.getElementById('mobileDrawer');
+navToggle.addEventListener('click', () => {
+  const open = mobileDrawer.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.textContent = open ? '✕' : '☰';
+});
+mobileDrawer.querySelectorAll('a').forEach((a) => {
+  a.addEventListener('click', () => {
+    mobileDrawer.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.textContent = '☰';
+  });
+});
+
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const max = doc.scrollHeight - doc.clientHeight;
+  const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  document.getElementById('progressRail').style.transform = `scaleX(${pct})`;
+}, { passive: true });

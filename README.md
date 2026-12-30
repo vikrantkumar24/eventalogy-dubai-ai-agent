@@ -1,27 +1,32 @@
 # Eventalogy — Create AI Agents Championship (Dubai 2027)
 
-Standalone competition showcase landing page & interactive multi-agent demo for the **Dubai Chamber of Digital Economy — Create AI Agents Championship 2027**.
+Standalone competition landing page & interactive multi-agent sandbox for the **Dubai Chamber of Digital Economy — Create AI Agents Championship 2027**.
 
-> **Note:** Stored independently on `vikrantkumar24`'s GitHub for competition evaluation so judges have instant, zero-friction access through **May 2027**.
+Styled to match **`eventalogy.com`** (warm ivory `#FAF8F5`, crisp white cards, antique gold `#996515`–`#D4AF37`, high-contrast ink `#141518` Studio panels, `Outfit` + `Sora`) and written for instant judge comprehension.
 
-## What Judges Can Test
-- **Interactive Multi-Agent Workspace (`#demo`):** Submit any event brief (Dubai, Abu Dhabi, Raipur, Mumbai, Delhi NCR, Jaipur, Bengaluru) and watch the **15-node LangGraph workflow** execute step by step:
-  - Parallel `Send[]` search across venues, vendors & services
-  - Availability verification & deterministic budget breakdown (`INR` / `AED` / `USD`)
-  - Spatial / safety & engineering checks (**toggle Safety Hold** to test `EventCuratorOversightService`!)
-  - **Mid-run requirement change → deterministic stage invalidation**
-  - **Real Human-in-the-Loop Approval Gate** (`Approve & Dispatch RFQ` → downloadable JSON/Markdown artifact)
-- **Live LLM + Transparent Sandbox Mode:** Add `OPENROUTER_API_KEY` or `GEMINI_API_KEY` in Vercel Environment Variables to enable live LLM orchestration inside `/api/plan`. Without keys, `/api/plan` runs a clearly badged **Deterministic Sandbox** over curated sample inventory (honestly disclosed per competition rules).
-- **Complete 13-Prompt Agent Card & 12-Section AI Agent Business Canvas** right on the page.
-- **Official Pitch Deck:** [Canva 14-Slide Deck](https://www.canva.com/d/-WdyLWksrLpDjVK) (Slide 4 reserved for embedded 2-min Demo Video).
-- **Brand Kit:** [eventalogy-brand-kit.vercel.app](https://eventalogy-brand-kit.vercel.app)
-- **Production Website & 3D Studio:** [eventalogy.com](https://eventalogy.com) · [3D Studio](https://eventalogy.com/studio/index.html)
+## Live Links
+- **Competition Landing Page & Sandbox:** https://eventalogy-dubai-ai-agent.vercel.app
+- **14-Slide Canva Pitch Deck:** https://www.canva.com/d/-WdyLWksrLpDjVK *(embed 2-min demo on Slide 4 before submitting)*
+- **Production Website:** https://eventalogy.com
+- **3D Event Studio:** https://eventalogy.com/studio/3d
+- **Web Planning Studio:** https://eventalogy.com/studio/index.html
+- **Official Brand Kit:** https://eventalogy-brand-kit.vercel.app
 
-## Disclosure (Per Championship Rules)
-- Production Eventalogy Firestore (`user-data`) contains **31,041 venues**, **9,257 vendors**, and **238 locations**; this standalone competition sandbox uses a curated sample subset for instant, zero-login judge testing.
-- Razorpay payments & escrow settlements operate in **test/escrow-boundary mode** for judging.
-- Backend automated test proof: **20/20 Jest suites (262/262 tests) passing** in main codebase.
+## What Judges Can Test (`#demo`)
+- Zero-login sandbox with 4 presets (Dubai AI Summit, Raipur Gala, Jaipur Wedding, Mumbai Concert) or any custom brief.
+- Currency switcher (`AED` / `INR` / `USD`).
+- **Judge View (Simple):** plain-English summary, matched venue, interactive SVG budget donut, 25/50/25 milestones, planning-aid safety check, mid-run re-plan (**guests, city, or target budget**), safety hold simulation, and human approval gate with JSON export.
+- **Technical Trace (15 Nodes):** full step-by-step **15-node LangGraph** workflow (`orchestrator_agent`, parallel `Send[]` specialists, `approval_agent` `interrupt()`, pending `booking_agent` / `communication_agent`), timings, and estimated LLM cost.
+
+## Honest Disclosure (Per DCDE Rules)
+- Production Firestore holds **31,041 venues / 9,257 production partners / 238 locations**; this standalone sandbox uses curated sample data so judges never hit login walls.
+- Listing details are shared by venues and partners; confirm availability, pricing, documents, and terms directly before paying any advance.
+- Layout/power checks are presented as a **planning aid** (not engineering certification).
+- Payments & 25/50/25 escrow milestones operate in **test mode** for judging.
+- Backend automated tests in the main codebase: **20/20 Jest suites (`262/262` tests) passing**.
 
 ## Optional Live LLM Environment Variables (Vercel)
-- `OPENROUTER_API_KEY` (optional — default model: `openai/gpt-4o-mini`)
-- `GEMINI_API_KEY` (optional — automatic fallback model: `gemini-1.5-flash`)
+- `OPENROUTER_API_KEY` *(optional — default model: `openai/gpt-4o-mini`)*
+- `GEMINI_API_KEY` *(optional — fallback model: `process.env.GEMINI_MODEL || 'gemini-3.6-flash'`)*
+
+Without keys, `/api/plan` transparently returns `mode: "sandbox_deterministic"` labelled **Demo Sandbox (Sample Data)**.
