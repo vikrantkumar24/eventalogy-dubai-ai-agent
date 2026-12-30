@@ -548,21 +548,91 @@ textarea:focus, select:focus, input[type="number"]:focus {
   border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06);
 }
 
-/* Past Work Dark Band */
+/* Past Work Dark Band (mirrors eventalogy.com card-lift, image zoom & scope modal) */
 .work-card {
-  display: flex; flex-direction: column; overflow: hidden;
+  display: flex; flex-direction: column; overflow: hidden; text-align: left;
+  width: 100%; padding: 0; font-family: inherit; cursor: pointer;
   border-radius: 22px; border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.05); color: #FFFFFF;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
 }
-.work-card img { width: 100%; height: 185px; object-fit: cover; object-position: top; display: block; }
-.work-card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+.work-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 55, 0.58);
+  box-shadow: 0 24px 52px -26px rgba(0, 0, 0, 0.72);
+}
+.work-img-wrap { position: relative; width: 100%; height: 188px; overflow: hidden; background: #1B1C20; }
+.work-card img {
+  width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-card:hover img { transform: scale(1.055); }
+.work-img-fade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(20,21,24,0.88), rgba(20,21,24,0.12) 55%, transparent);
+}
+.work-num {
+  position: absolute; right: 14px; top: 14px;
+  font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700;
+  color: #FFFFFF; background: rgba(20,21,24,0.82); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px; padding: 3px 9px; backdrop-filter: blur(6px);
+}
+.work-card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; width: 100%; }
 .work-card h3 { font-size: 17px; color: #FFFFFF; line-height: 1.3; }
 .work-card p { font-size: 13.5px; color: rgba(255,255,255,0.65); margin-top: 8px; }
-.work-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 14px; }
+.work-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; }
+.work-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .work-tags span {
   font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.75);
   border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 4px 10px;
 }
+.work-scope-hint {
+  font-size: 11.5px; font-weight: 700; color: var(--accent-bright);
+  opacity: 0.78; transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+}
+.work-card:hover .work-scope-hint { opacity: 1; transform: translateX(2px); }
+
+/* Scope Modal (smooth fade + gentle rise, exact eventalogy.com feel) */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: auto; }
+.modal-card {
+  position: relative; z-index: 1; isolation: isolate;
+  width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto;
+  border-radius: 26px; background: #141518; color: #FFFFFF;
+  border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 32px 80px -24px rgba(0,0,0,0.85);
+  transform: translateY(12px) scale(0.97); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+.modal-close {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.22); background: rgba(20,21,24,0.82);
+  color: #FFFFFF; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color 0.18s, color 0.18s;
+}
+.modal-close:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+.modal-hero { position: relative; height: 240px; overflow: hidden; }
+.modal-hero img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.modal-body { padding: 24px 26px 26px; }
+
+/* Lightweight scroll-reveal (runs once via IntersectionObserver) */
+.reveal {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* Lightweight fade on tab/preview transitions */
+@keyframes softFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.soft-fade { animation: softFade 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Rubric Table & Reference Tabs */
 .table-wrap {
@@ -596,7 +666,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
 .ref-card h3 { font-size: 15px; margin-bottom: 6px; }
 .ref-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; }
 
-/* FAQ Accordion */
+/* FAQ Accordion (smooth height + opacity transition matching eventalogy.com) */
 .faq-layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 48px; align-items: start; }
 .faq-list {
   border: 1px solid var(--border); border-radius: 22px; overflow: hidden; background: #FFFFFF;
@@ -606,12 +676,18 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
   width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px;
   padding: 19px 22px; background: #FFFFFF; border: none; cursor: pointer;
   text-align: left; font-family: 'Sora', sans-serif; font-size: 14.5px; font-weight: 700; color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 .faq-q:hover { background: var(--surface-warm); }
-.faq-a { display: none; padding: 0 22px 19px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
-.faq-item.open .faq-a { display: block; }
+.faq-a-wrap {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.faq-item.open .faq-a-wrap { grid-template-rows: 1fr; opacity: 1; }
+.faq-a-inner { overflow: hidden; }
+.faq-a { padding: 0 22px 19px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
 .faq-item.open .faq-chev { transform: rotate(180deg); }
-.faq-chev { transition: transform 0.2s; color: var(--accent-dark); font-size: 14px; flex-shrink: 0; }
+.faq-chev { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); color: var(--accent-dark); font-size: 14px; flex-shrink: 0; }
 
 /* Closing CTA & Footer */
 .cta-card {
@@ -657,5 +733,7 @@ th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: 
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .marquee-track { animation: none; }
+  .marquee-track, .soft-fade { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .faq-a-wrap, .faq-chev, .work-card, .work-card img, .modal-backdrop, .modal-card { transition: none; }
 }

@@ -518,6 +518,9 @@ let previewAuto = true;
 
 function renderHeroPreview(tab) {
   const stage = document.getElementById('studioStage');
+  stage.classList.remove('soft-fade');
+  void stage.offsetWidth;
+  stage.classList.add('soft-fade');
   document.querySelectorAll('.studio-tabs button').forEach((b) => {
     const active = b.dataset.preview === tab;
     b.classList.toggle('active', active);
@@ -582,7 +585,11 @@ function renderGantt() {
     </button>
   `).join('');
   const cur = TIMELINE[ganttIdx];
-  document.getElementById('ganttDetail').innerHTML = `
+  const ganttDetail = document.getElementById('ganttDetail');
+  ganttDetail.classList.remove('soft-fade');
+  void ganttDetail.offsetWidth;
+  ganttDetail.classList.add('soft-fade');
+  ganttDetail.innerHTML = `
     <div><h4>What Eventalogy prepares</h4><p>${cur.handles}</p></div>
     <div><h4>What stays in your control</h4><p>${cur.approval}</p></div>
   `;
@@ -602,7 +609,11 @@ const ESCROW_NODES = [
 
 function renderEscrowCallout(idx) {
   const n = ESCROW_NODES[idx] || ESCROW_NODES[1];
-  document.getElementById('escrowCallout').innerHTML = `
+  const callout = document.getElementById('escrowCallout');
+  callout.classList.remove('soft-fade');
+  void callout.offsetWidth;
+  callout.classList.add('soft-fade');
+  callout.innerHTML = `
     <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
       <span style="color:#D4AF37;">${n.phase}</span>
       <span style="font-family:monospace;color:#FFFFFF;">${n.step}</span>
@@ -623,7 +634,7 @@ const AGENT_CARD = [
   ['8. When Unsure or Fails', 'Auto-fallback OpenRouter → Gemini on 429/5xx · Clarifies malformed edits · Blocks unsafe plans via safety hold · Fail-closed webhooks (400).'],
   ['9. Data Handling', 'Strict Firebase Auth, role claims (client/vendor/admin), separated Partner app, IDOR checks on RFQ/Settlement routes, scoped header-only MCP keys, immutable audit logs.'],
   ['10. Cost Per Task (Est.)', '~$0.006–$0.012 primary LLM (gpt-4o-mini) + fallback if triggered + Cloud Run/Firestore amortized = ~$0.015–$0.15 USD blended per completed plan.'],
-  ['11. Built vs. Planned', 'Built: 15-node runtime, 40K+ DB, website, 3D Studio, Partner codebase, /mcp server, 262/262 Jest tests. Planned: Cloud Run redeploy, sub-30s streaming, UAE rollout.'],
+  ['11. Built vs. Planned', 'Built: 15-node runtime, 40K+ DB, website, 3D Studio, /brand-deck, deployed api.eventalogy.com fixes, /mcp server, 262/262 Jest tests. Planned: sub-30s streaming & UAE rollout.'],
   ['12. Limitations', 'Live QA runs take ~80–120s (optimizing). Test-mode payments for judging. Sample data in this sandbox. Minor duplicate categories queued for cleanup.'],
   ['13. Links', 'eventalogy.com · eventalogy.com/studio/3d · eventalogy-brand-kit.vercel.app · 14-slide Canva Pitch Deck.'],
 ];
@@ -667,7 +678,7 @@ document.getElementById('faqList').innerHTML = FAQS.map(([q, a], i) => `
     <button type="button" class="faq-q" aria-expanded="${i === 0}">
       <span>${escapeHtml(q)}</span><span class="faq-chev">▾</span>
     </button>
-    <div class="faq-a">${escapeHtml(a)}</div>
+    <div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a">${escapeHtml(a)}</div></div></div>
   </div>
 `).join('');
 
@@ -678,6 +689,77 @@ document.querySelectorAll('.faq-q').forEach((btn) => {
     btn.setAttribute('aria-expanded', String(isOpen));
   });
 });
+
+// Lightweight Past-Work Scope Modal (exact eventalogy.com feel)
+const PAST_EVENTS = [
+  {
+    title: 'Chhattisgarh Cricket Premier League (CCPL) & CSCS',
+    detail: 'Operations, gating, and infrastructure management across large-scale cricket league matchdays.',
+    tags: ['Sports league', 'Gating', 'Infrastructure'],
+    image: 'assets/past-work/ccpl-cscs.jpg',
+    samplePrompt: 'Plan a 1,500-guest stadium sports league matchday in Raipur on 22 Mar 2027 with a ₹25 lakh budget. Need arena setup, AV/LED, hospitality, and coverage.',
+  },
+  {
+    title: 'Raipur Comedy Festival',
+    detail: 'Central India\'s biggest comedy festival — on-ground operations and live-show production support.',
+    tags: ['Live comedy', 'Production'],
+    image: 'assets/past-work/raipur-comedy-festival.jpg',
+    samplePrompt: 'Plan a 900-guest live comedy & music festival in Raipur on 18 Apr 2027 with a ₹18 lakh budget. Need venue, stage/AV lighting, catering, and film crew.',
+  },
+  {
+    title: 'AI Impact Summit 2026 & AIIMS Raipur programmes',
+    detail: 'Institutional programme operations and production execution for flagship summits.',
+    tags: ['Institutional', 'AI Summit'],
+    image: 'assets/past-work/ai-impact-summit.jpg',
+    samplePrompt: 'Plan a 350-guest Dubai Corporate AI Summit on 18 Feb 2027 with an AED 220,000 budget. Need venue, AV/LED stage, catering, and photography.',
+  },
+];
+
+const eventModal = document.getElementById('eventModal');
+function closeEventModal() {
+  eventModal.classList.remove('open');
+}
+document.querySelectorAll('.work-card[data-event-idx]').forEach((card) => {
+  card.addEventListener('click', () => {
+    const ev = PAST_EVENTS[Number(card.dataset.eventIdx)];
+    if (!ev) return;
+    document.getElementById('eventModalImg').src = ev.image;
+    document.getElementById('eventModalImg').alt = ev.title;
+    document.getElementById('eventModalTitle').textContent = ev.title;
+    document.getElementById('eventModalDetail').textContent = ev.detail;
+    document.getElementById('eventModalTags').innerHTML = ev.tags.map((t) => `<span style="background:rgba(20,21,24,0.82);border-color:rgba(212,175,55,0.45);color:#FDE68A;">${escapeHtml(t)}</span>`).join('');
+    document.getElementById('eventModalCta').onclick = () => {
+      closeEventModal();
+      document.getElementById('briefInput').value = ev.samplePrompt;
+      document.getElementById('safetyToggle').checked = false;
+      runWorkflow();
+    };
+    eventModal.classList.add('open');
+  });
+});
+document.getElementById('eventModalClose').addEventListener('click', closeEventModal);
+eventModal.addEventListener('click', (e) => {
+  if (e.target === eventModal) closeEventModal();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && eventModal.classList.contains('open')) closeEventModal();
+});
+
+// Lightweight scroll-reveal (IntersectionObserver, runs once, zero dependencies)
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.14 });
+  revealEls.forEach((el) => io.observe(el));
+} else {
+  revealEls.forEach((el) => el.classList.add('in-view'));
+}
 
 // Wire Hero Studio Preview
 renderHeroPreview('plan');
@@ -748,6 +830,10 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.classList.add('active');
     btn.setAttribute('aria-selected', 'true');
     document.getElementById(btn.dataset.tab).classList.add('active');
+    const pane = document.getElementById(btn.dataset.tab);
+    pane.classList.remove('soft-fade');
+    void pane.offsetWidth;
+    pane.classList.add('soft-fade');
   });
 });
 

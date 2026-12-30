@@ -370,87 +370,101 @@
         </div>
 
         <div class="grid-3" style="margin-top:34px;">
-          <div class="work-card">
-            <img src="assets/past-work/ccpl-cscs.jpg" alt="Chhattisgarh Cricket Premier League matchday operations" loading="lazy" />
+          <button type="button" class="work-card reveal" data-event-idx="0">
+            <div class="work-img-wrap">
+              <img src="assets/past-work/ccpl-cscs.jpg" alt="Chhattisgarh Cricket Premier League matchday operations" loading="lazy" />
+              <div class="work-img-fade"></div>
+              <span class="work-num">01</span>
+            </div>
             <div class="work-card-body">
               <h3>Chhattisgarh Cricket Premier League (CCPL) &amp; CSCS</h3>
               <p>Operations, gating, and infrastructure management across matchdays.</p>
-              <div class="work-tags"><span>Sports league</span><span>Gating</span><span>Operations</span></div>
+              <div class="work-foot">
+                <div class="work-tags"><span>Sports league</span><span>Gating</span></div>
+                <span class="work-scope-hint">View scope ↗</span>
+              </div>
             </div>
-          </div>
-          <div class="work-card">
-            <img src="assets/past-work/raipur-comedy-festival.jpg" alt="Raipur Comedy Festival production support" loading="lazy" />
+          </button>
+          <button type="button" class="work-card reveal" data-event-idx="1" style="transition-delay:60ms;">
+            <div class="work-img-wrap">
+              <img src="assets/past-work/raipur-comedy-festival.jpg" alt="Raipur Comedy Festival production support" loading="lazy" />
+              <div class="work-img-fade"></div>
+              <span class="work-num">02</span>
+            </div>
             <div class="work-card-body">
               <h3>Raipur Comedy Festival</h3>
               <p>On-ground operations and live-show production support.</p>
-              <div class="work-tags"><span>Live comedy</span><span>Production</span></div>
+              <div class="work-foot">
+                <div class="work-tags"><span>Live comedy</span><span>Production</span></div>
+                <span class="work-scope-hint">View scope ↗</span>
+              </div>
             </div>
-          </div>
-          <div class="work-card">
-            <img src="assets/past-work/ai-impact-summit.jpg" alt="AI Impact Summit 2026 institutional programme" loading="lazy" />
+          </button>
+          <button type="button" class="work-card reveal" data-event-idx="2" style="transition-delay:120ms;">
+            <div class="work-img-wrap">
+              <img src="assets/past-work/ai-impact-summit.jpg" alt="AI Impact Summit 2026 institutional programme" loading="lazy" />
+              <div class="work-img-fade"></div>
+              <span class="work-num">03</span>
+            </div>
             <div class="work-card-body">
               <h3>AI Impact Summit 2026 &amp; AIIMS Raipur programmes</h3>
               <p>Institutional programme operations and execution support.</p>
-              <div class="work-tags"><span>Institutional</span><span>AI Summit</span></div>
+              <div class="work-foot">
+                <div class="work-tags"><span>Institutional</span><span>AI Summit</span></div>
+                <span class="work-scope-hint">View scope ↗</span>
+              </div>
             </div>
-          </div>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- DUBAI 2027 RUBRIC ALIGNMENT -->
+    <!-- DUBAI 2027 RUBRIC ALIGNMENT (Judge-only view, zero internal todos) -->
     <section id="rubric" class="section section-white">
       <div class="container">
         <div class="kicker">Official DCDE Judging Criteria (100%)</div>
-        <h2 class="h2">How this submission maps to every rule</h2>
-        <p class="lead">Transparent status across all six judging weights — separating what is live today from the final steps before the <strong>4 January 2027</strong> deadline.</p>
+        <h2 class="h2">Mapped to every judging criterion</h2>
+        <p class="lead">Direct evidence judges can verify right on this page and inside the linked live product.</p>
 
-        <div class="table-wrap">
+        <div class="table-wrap reveal">
           <table>
             <thead>
               <tr>
                 <th>Criterion</th>
                 <th>Weight</th>
-                <th>Evidence on This Page / Repo</th>
-                <th>Status</th>
+                <th>Evidence You Can Check</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Real Value &amp; Problem Validation</strong></td>
-                <td>20%</td>
-                <td>Replaces 15 chats with one plan for India &amp; Dubai MICE/weddings; real ground experience + live 40K+ catalog.</td>
-                <td><span class="pill-status pill-ok">Ready</span> <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:3px;">Add 2–3 user quotes on deck</span></td>
+                <td><strong>20%</strong></td>
+                <td>Replaces 15 disconnected chats with one plan for India &amp; Dubai MICE/weddings; grounded in live catalog &amp; real on-ground events.</td>
               </tr>
               <tr>
                 <td><strong>Technical Execution &amp; Reliability</strong></td>
-                <td>20%</td>
-                <td>15-node LangGraph graph, parallel <code>Send[]</code>, stage invalidation, <code>FirestoreCheckpointer</code>, OpenRouter→Gemini fallback, <code>262/262</code> Jest tests.</td>
-                <td><span class="pill-status pill-ok">Built</span> <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:3px;">Redeploy Cloud Run API</span></td>
+                <td><strong>20%</strong></td>
+                <td>15-node LangGraph graph, parallel <code>Send[]</code>, deterministic stage invalidation, <code>FirestoreCheckpointer</code>, OpenRouter→Gemini fallback, <code>262/262</code> Jest tests.</td>
               </tr>
               <tr>
                 <td><strong>Business Viability &amp; Scalability</strong></td>
-                <td>20%</td>
-                <td>~$0.015–$0.15 blended cost/plan (est.); 3 pilot revenue streams; India → Dubai/UAE 12-month expansion.</td>
-                <td><span class="pill-status pill-ok">Ready</span> <span style="font-size:11.5px;color:var(--text-muted);display:block;margin-top:3px;">Cite TAM/SAM/SOM on Slide 3</span></td>
+                <td><strong>20%</strong></td>
+                <td>~$0.015–$0.15 blended cost/plan (est.); 3 pilot revenue models (commission, Pro SaaS, Partner tier); India → Dubai/UAE expansion.</td>
               </tr>
               <tr>
                 <td><strong>Trust, Safety &amp; Human Oversight</strong></td>
-                <td>15%</td>
-                <td>True <code>interrupt()</code> gate, curator safety hold, role auth + IDOR guards, fail-closed webhooks, honest disclosures.</td>
-                <td><span class="pill-status pill-ok">Built</span></td>
+                <td><strong>15%</strong></td>
+                <td>True <code>interrupt()</code> approval gate, curator safety hold, role auth + IDOR guards, fail-closed webhooks, transparent disclosures.</td>
               </tr>
               <tr>
                 <td><strong>Innovation &amp; Defensibility</strong></td>
-                <td>15%</td>
-                <td>Combines live inventory + 3D Studio + deterministic re-planning + Partner Portal + open <code>/mcp</code> server.</td>
-                <td><span class="pill-status pill-ok">Built</span></td>
+                <td><strong>15%</strong></td>
+                <td>Live inventory + 3D Event Studio + deterministic re-planning + separated Partner Portal + open <code>/mcp</code> server.</td>
               </tr>
               <tr>
                 <td><strong>Pitch &amp; Communication</strong></td>
-                <td>10%</td>
-                <td>Simplified judge-first page + 14-slide Canva deck. <strong>Before submit:</strong> embed 2-min demo on Slide 4 &amp; record 6-min pitch video (face visible).</td>
-                <td><span class="pill-status pill-warn">Record Videos</span></td>
+                <td><strong>10%</strong></td>
+                <td>Zero-login interactive sandbox, clear Judge View vs. Technical Trace, and 14-slide Canva Pitch Deck.</td>
               </tr>
             </tbody>
           </table>
@@ -458,42 +472,39 @@
       </div>
     </section>
 
-    <!-- COLLAPSED / TABBED JUDGE REFERENCE -->
+    <!-- CLEAN JUDGE REFERENCE TABS (ONLY JUDGE-REQUIRED CONTENT) -->
     <section id="details" class="section">
       <div class="container">
         <div class="kicker">Official Templates &amp; Disclosures</div>
         <h2 class="h2">Full details for judges</h2>
-        <p class="lead">Everything required from the official Pitch Deck template (Agent Card, Business Canvas, limitations, and submission checklist) kept tidy in tabs.</p>
+        <p class="lead">Built vs. planned scope, 13-prompt Agent Card, and 12-section Business Canvas.</p>
 
         <div class="tabs" role="tablist" aria-label="Judge documentation tabs">
           <button type="button" class="tab-btn active" data-tab="built-vs-next" role="tab" aria-selected="true">Built vs. Planned</button>
-          <button type="button" class="tab-btn" data-tab="agent-card" role="tab" aria-selected="false">Agent Card (13 Prompts)</button>
+          <button type="button" class="tab-btn" data-tab="agent-card" role="tab" aria-selected="false">Agent Card (13)</button>
           <button type="button" class="tab-btn" data-tab="biz-canvas" role="tab" aria-selected="false">Business Canvas (12)</button>
-          <button type="button" class="tab-btn" data-tab="checklist" role="tab" aria-selected="false">Submission Checklist</button>
         </div>
 
         <div id="built-vs-next" class="tab-pane active">
           <div class="grid-2">
             <div class="ref-card">
-              <h3>✅ Built &amp; Working Today</h3>
+              <h3>✅ Live &amp; Working Today</h3>
               <p style="margin-top:8px;">
-                • 15-node LangGraph multi-agent runtime &amp; <code>FirestoreCheckpointer</code><br />
-                • True <code>interrupt()</code> human approval gate &amp; curator safety hold<br />
-                • 31,041 venues / 9,257 partners / 238 locations in Firestore DB<br />
-                • Live <code>eventalogy.com</code> website &amp; 3D Event Studio (<code>/studio/3d</code>)<br />
-                • Separated Partner Portal codebase &amp; open MCP Server (<code>/mcp</code>)<br />
-                • 20 / 20 backend Jest suites (262 / 262 tests) passing<br />
-                • Official Brand Kit &amp; 14-slide Canva Pitch Deck
+                • 15-node LangGraph runtime &amp; <code>FirestoreCheckpointer</code><br />
+                • True <code>interrupt()</code> approval gate &amp; curator safety hold<br />
+                • 31,041 venues / 9,257 partners / 238 cities in Firestore DB<br />
+                • Live <code>eventalogy.com</code>, 3D Studio (<code>/studio/3d</code>) &amp; <code>/brand-deck</code><br />
+                • Deployed <code>api.eventalogy.com</code> security &amp; Partner signup fixes<br />
+                • Open MCP Server (<code>/mcp</code>) &amp; <code>262/262</code> passing Jest tests
               </p>
             </div>
             <div class="ref-card">
-              <h3>Honest Limitations &amp; Next Steps</h3>
+              <h3>Honest Limitations &amp; Roadmap</h3>
               <p style="margin-top:8px;">
-                • <strong>Sandbox data:</strong> This zero-login demo uses curated sample inventory; production DB holds 40K+ listings.<br />
+                • <strong>Sandbox data:</strong> Zero-login demo uses sample inventory; production DB holds 40K+ listings.<br />
                 • <strong>Payments:</strong> Checkout &amp; 25/50/25 milestones run in <strong>test mode</strong> for judging.<br />
-                • <strong>API deploy:</strong> Redeploy latest <code>main</code> (PR #9/#13 fixes) on Google Cloud Run.<br />
-                • <strong>Latency:</strong> Full live runs take ~80–120s in QA; streaming optimization is queued.<br />
-                • <strong>Listing hygiene:</strong> Minor duplicate categories queued for cleanup.<br />
+                • <strong>Latency:</strong> Full live runs take ~80–120s in QA; streaming optimization is next.<br />
+                • <strong>Catalog hygiene:</strong> Minor duplicate category names queued for cleanup.<br />
                 • <strong>UAE rollout:</strong> AED/VAT localization, Arabic intake &amp; licensed UAE PSP planned post-pilot.
               </p>
             </div>
@@ -506,20 +517,6 @@
 
         <div id="biz-canvas" class="tab-pane">
           <div id="bizCanvasGrid" class="grid-2" style="gap:16px;"></div>
-        </div>
-
-        <div id="checklist" class="tab-pane">
-          <div class="ref-card">
-            <h3>Before Clicking Submit on Awards Force (No Edits After Submit!)</h3>
-            <p style="margin-top:8px;">
-              • <strong>Deadline:</strong> 4 January 2027, 11:59 PM GST (1:29 AM IST, 5 Jan 2027) — submit 24h early.<br />
-              • <strong>Prototype active:</strong> Keep this site &amp; live studio reachable through <strong>6 May 2027</strong>.<br />
-              • <strong>2-min Demo Video:</strong> Record in 1080p 16:9 English and <strong>embed directly on Slide 4</strong> of the pitch deck.<br />
-              • <strong>6-min Pitch Video:</strong> 4 min deck + 2 min demo, <strong>presenter face visible throughout</strong>, unlisted link tested in Incognito.<br />
-              • <strong>Team Registration:</strong> Every member (max 6) registers individually on DCDE portal; <strong>only 1 member</strong> submits on Awards Force.<br />
-              • <strong>Track Check:</strong> Best Business AI Agent — or Best Youth AI Agent if lead applicant is under 21 years old.
-            </p>
-          </div>
         </div>
       </div>
     </section>
@@ -592,6 +589,27 @@
       </div>
     </div>
   </footer>
+
+  <!-- Past-work Scope Modal (mirrors eventalogy.com) -->
+  <div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <div class="modal-card">
+      <button id="eventModalClose" type="button" class="modal-close" aria-label="Close case study">✕</button>
+      <div class="modal-hero">
+        <img id="eventModalImg" src="" alt="" />
+        <div class="work-img-fade"></div>
+        <div id="eventModalTags" class="work-tags" style="position:absolute;bottom:16px;left:22px;right:22px;"></div>
+      </div>
+      <div class="modal-body">
+        <div class="kicker" style="color:var(--accent-bright);">Proven on ground</div>
+        <h3 id="eventModalTitle" style="font-size:24px;color:#FFFFFF;margin-top:6px;"></h3>
+        <p id="eventModalDetail" style="font-size:14.5px;color:rgba(255,255,255,0.78);margin-top:12px;line-height:1.6;"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);">
+          <span style="font-size:12px;color:rgba(255,255,255,0.62);">✓ Eventalogy operations &amp; production scope</span>
+          <a id="eventModalCta" class="btn btn-cta btn-sm" href="#demo">Try similar plan in sandbox →</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="data/catalog.js"></script>
   <script src="app.js"></script>
