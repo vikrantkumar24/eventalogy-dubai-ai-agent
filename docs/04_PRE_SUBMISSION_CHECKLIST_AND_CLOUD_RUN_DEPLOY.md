@@ -37,7 +37,7 @@ Create **two clean, dedicated judge accounts** in Firebase Auth (never share you
 - **Client / Planner Account:** e.g. `judge-client@eventalogy.com` (role: `user`, pre-seeded with 1 sample event plan so judges see instant value!)
 - **Verified Partner Account:** e.g. `judge-partner@eventalogy.com` (role: `vendor`, linked to an active verified demo vendor profile so judges can inspect Quotes/RFQ/Availability/Gear!)
 - **Mandatory Disclosure note to paste into Awards Force:**
-  > *"Live LangGraph agents and real Firestore catalog (31,041 venues, 9,257 vendors, 238 locations) are active. Payments/escrow settlements operate in test mode for judging. Please allow up to 60–90s for full multi-agent runs while latency optimization completes."*
+  > *"Live LangGraph agents and real Firestore catalog (32,292 venues, 9,257 vendors, 212 cities (238 active locations)) are active. Payments/escrow settlements operate in test mode for judging. Please allow up to 80–120s for full multi-agent runs while latency optimization completes."*
 - **Security reminder:** Remember to **delete local `eventology_backend/serviceAccountKey.json`** and revoke that temporary key in Firebase Console once testing wraps up!
 
 ---

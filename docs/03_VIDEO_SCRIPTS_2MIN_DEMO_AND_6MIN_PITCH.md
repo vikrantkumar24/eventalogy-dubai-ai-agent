@@ -38,7 +38,7 @@
   "Ask anyone who has organized a wedding, corporate summit, or concert: sourcing venues and crews is fragmented, stage and seating mistakes aren't caught until load-in, changing guest count breaks every quote, and hosts carry huge payment risk from unverified advances."
 
 - **[0:45–1:10] Slide 3 (Market & India–Dubai Corridor):**  
-  "This is a massive, highly fragmented market across India and the GCC. Dubai sits right at the center of international MICE, exhibitions, and destination weddings — our exact expansion corridor. Today, we already have **31,041 venues and 9,257 vendors across 238 locations** indexed live in our database."
+  "This is a massive, highly fragmented market across India and the GCC. Dubai sits right at the center of international MICE, exhibitions, and destination weddings — our exact expansion corridor. Today, we already have **32,292 venues and 9,257 vendors across 212 cities (238 active locations)** indexed live in our database."
 
 - **[1:10–3:10] Slide 4 (Play Embedded 2-Minute Demo Video):**  
   "Let me show you our working agent completing a real event brief right now." *(Play full 2:00 demo video cleanly while keeping your face visible in the corner!)*

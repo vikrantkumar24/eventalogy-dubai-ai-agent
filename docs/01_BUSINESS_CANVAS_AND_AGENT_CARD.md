@@ -4,7 +4,7 @@
 > **Event:** Create AI Agents Championship (Dubai Chamber of Digital Economy)  
 > **Submission Deadline:** **4 January 2027, 11:59 PM GST (Dubai)**  
 > **Recommended Track:** **Best Business AI Agent** *(check **Best Youth AI Agent** if lead applicant is under 21)*  
-> **Source Accuracy Note:** Every technical component, catalog count, and safeguard below is drawn directly from the live Eventalogy codebase and verified `/api/public/catalog` response (`31,041` venues, `9,257` vendors, `238` locations as of Dec 2026). Revenue / active user counts are **not fabricated**.
+> **Source Accuracy Note:** Every technical component, catalog count, and safeguard below is drawn directly from the live Eventalogy codebase and verified `/api/public/catalog` response (`32,292` venues, `9,257` vendors, `238` locations as of Dec 2026). Revenue / active user counts are **not fabricated**.
 
 ---
 
@@ -14,7 +14,7 @@
 - **What specific problem does your agent solve?** Coordinating weddings, corporate MICE, concerts, and private celebrations requires juggling venues, catering, AV/lighting, decor, budgets, spatial layout, safety checks, availability, RFQs, and escrow payouts across disconnected apps and chats.
 - **Who experiences it, and how often?** Hosts/families (once or twice a year for high-stakes milestones), corporate event managers and professional planners (weekly/monthly), and small-to-mid-sized event venues/vendors (daily quotation chaos).
 - **What does this problem cost in time or money?** Event planning commonly consumes dozens of hours across 10–15 fragmented vendor chats, repeated re-quoting when guest counts or dates change, costly stage/seating layout mismatches discovered on-site, and payment risk from unverified cash advances.
-- **What evidence confirms the problem exists?** Verified catalog fragmentation across **31,041 venues** and **9,257 vendors** in **238 locations** in our live catalog alone, plus hands-on operational discovery with Indian event production teams and the global/UAE MICE & destination-wedding corridor.
+- **What evidence confirms the problem exists?** Verified catalog fragmentation across **32,292 venues** and **9,257 vendors** in **212 cities (238 active locations)** in our live catalog alone, plus hands-on operational discovery with Indian event production teams and the global/UAE MICE & destination-wedding corridor.
 
 ### 2. Market Opportunity *(→ Slide 3)*
 - **How large is the addressable market?** Global events, corporate MICE, and weddings form a multi-hundred-billion-dollar fragmented services economy across India, the GCC/UAE, and globally — with Dubai positioned as a premier global hub for international exhibitions, corporate summits, and luxury destination weddings (aligned with DCDE's digital startup growth).
@@ -32,7 +32,7 @@
 - **What is already working in your prototype?**
   - Live website (`https://eventalogy.com`) + **3D Web Studio** (`https://eventalogy.com/studio/index.html`)
   - **15-node LangGraph multi-agent runtime** with `FirestoreCheckpointer` persistence
-  - **31,041 venues / 9,257 vendors / 238 locations** live in Firestore `user-data`
+  - **32,292 venues / 9,257 vendors / 212 cities (238 active locations)** live in Firestore `user-data`
   - Dedicated **Eventalogy Partner Portal** (separate auth, Enquiries, Bookings, RFQ Inbox, Availability, Gear, Settlements)
   - Real `interrupt()` human approval gate + curator consistency screening
   - Production **MCP Server** (`/mcp`) with scoped `evt_mcp_...` API keys
@@ -54,7 +54,7 @@
 - **Persona A (Demand):** Corporate Event Manager or Luxury Wedding Host planning a 200–1,000+ guest multi-vendor event under strict budget/date constraints who cannot afford vendor no-shows or hidden charges.
 - **Persona B (Supply):** Venue Manager or AV/Production House Owner juggling 10–30 quote requests weekly across WhatsApp, chasing confirmations, managing crew availability, and waiting on delayed payouts.
 - **Frequency:** Weekly for agencies/corporate teams & partners; high-intensity 1–6 month cycles for hosts/couples.
-- **Proof:** Live verified inventory ingested across 238 locations, direct QA testing with real Partner & Web Studio workflows, and production site/SEO deployment. *(Add quote from 2–3 real beta users/venues interviewed before submitting!)*
+- **Proof:** Live verified inventory ingested across 212 cities (238 active locations), direct QA testing with real Partner & Web Studio workflows, and production site/SEO deployment. *(Add quote from 2–3 real beta users/venues interviewed before submitting!)*
 
 ### 7. Key Differentiators *(→ Slide 8)*
 - **15-node LangGraph multi-agent architecture** with parallel `Send[]` fan-out & deterministic stage invalidation when requirements change.
@@ -124,7 +124,7 @@
    9. `approval_agent` runs `EventCuratorOversightService` consistency checks and executes a **true LangGraph `interrupt()`** to wait for human approval.
    10. Upon `POST /api/agent/approve`, `booking_agent` / RFQ dispatcher executes approved packages and `communication_agent` returns the final structured summary.
 4. **Tools & Integrations:** OpenRouter (`gpt-4o-mini` default, role-configurable), Google Gemini fallback, LangGraph + `FirestoreCheckpointer`, Firebase Admin/Auth/Firestore (`user-data`), Razorpay / RazorpayX, Python 3 + OpenCV blueprint extractor, MCP SDK (Streamable HTTP & SSE), WhatsApp / Instagram webhooks, optional Resend email.
-5. **Data Sources:** Named Firestore DB `user-data` (**31,041 venues**, **9,257 vendors**, **238 locations**, packages, categories, equipment specs/kits, availability configs, bookings, enquiries, settlements, audit logs) + user-uploaded venue blueprints/spec sheets.
+5. **Data Sources:** Named Firestore DB `user-data` (**32,292 venues**, **9,257 vendors**, **212 cities (238 active locations)**, packages, categories, equipment specs/kits, availability configs, bookings, enquiries, settlements, audit logs) + user-uploaded venue blueprints/spec sheets.
 6. **Shape (Multi-Agent Roles):** **15 LangGraph nodes** in a hub-and-spoke + parallel fan-out graph (`orchestrator_agent` + 14 specialist nodes listed in #3).
 7. **Human Approval Points:**
    - **Plan approval gate (`approval_agent` `interrupt()`):** No booking or commitment proceeds without explicit human resume (`POST /api/agent/approve`).
@@ -144,7 +144,7 @@
     - Cloud Run + Firestore reads/writes amortized: **~$0.005 – $0.02**
     - **Blended total per completed plan:** **~$0.015 – $0.15 USD**
 11. **Built vs. Planned:**
-    - **Built:** 15-node LangGraph runtime, `FirestoreCheckpointer`, `interrupt()` approval gate, live catalog (`31,041` venues / `9,257` vendors / `238` locations), `eventalogy.com` website, 3D Web Studio, separated Partner Portal (Dashboard, Quotes, Bookings, Payments, RFQ Inbox, Availability, Gear, Profile), MCP Server (`/mcp`), security hardening & IDOR fixes, `20/20` passing Jest suites (`262/262` tests), complete Brand Kit (`eventalogy-brand-kit.vercel.app`).
+    - **Built:** 15-node LangGraph runtime, `FirestoreCheckpointer`, `interrupt()` approval gate, live catalog (`32,292` venues / `9,257` vendors / `238` locations), `eventalogy.com` website, 3D Web Studio, separated Partner Portal (Dashboard, Quotes, Bookings, Payments, RFQ Inbox, Availability, Gear, Profile), MCP Server (`/mcp`), security hardening & IDOR fixes, `20/20` passing Jest suites (`262/262` tests), complete Brand Kit (`eventalogy-brand-kit.vercel.app`).
     - **Planned:** Live Cloud Run redeploy of latest `main` (`PR #9` & `PR #13`), sub-30s end-to-end streaming latency optimization, live UAE/Dubai venue & vendor onboarding + local PSP integration, Arabic & Hindi UI localization, live production RazorpayX payout activation, physical Android Play Store launch.
 12. **Limitations *(honest disclosure for judges)*:**
     - Live production planner runs currently experience latency spikes (`80–120s` full run; follow-up chat timeouts observed during QA) while backend streaming/deployment optimization is underway.

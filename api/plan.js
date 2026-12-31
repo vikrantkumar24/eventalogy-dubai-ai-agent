@@ -234,7 +234,7 @@ function buildDeterministicPlan(parsed, { simulateSafetyHold = false, invalidate
       fallbackModel: 'Google Gemini (auto on 429/5xx)',
     },
     disclosure: {
-      catalogNote: 'Sample demo inventory mirroring production Firestore schema (31,041 venues / 9,257 vendors live in production DB). Confirm details directly before paying.',
+      catalogNote: 'Sample demo inventory mirroring production Firestore schema (32,292 venues / 9,257 vendors live in production DB). Confirm details directly before paying.',
       paymentNote: 'Razorpay checkout & 25/50/25 escrow milestones operate in test/escrow-boundary mode for judging.',
     },
   };

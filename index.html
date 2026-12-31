@@ -58,6 +58,7 @@
         <div class="hero-grid">
           <div>
             <div class="eyebrow-pill hero-stagger-1"><span class="eyebrow-dot"></span> Create AI Agents Championship · Dubai 2027</div>
+            <div class="mode-pill hero-stagger-1" style="margin-top:10px;display:inline-flex;">Demo Sandbox (Sample Data)</div>
             <h1 class="hero-stagger-2">
               Your whole event,<br />
               <span class="gradient-text">planned by AI before you approve.</span>
@@ -116,7 +117,7 @@
         <div class="stats-strip reveal" aria-label="Live catalog statistics">
           <div class="stat-item">
             <div class="stat-icon">🏛</div>
-            <div><div class="stat-val" data-countup="31041">31,041</div><div class="stat-lbl">Venues in production DB</div></div>
+            <div><div class="stat-val" data-countup="32292">32,292</div><div class="stat-lbl">Venues in production DB</div></div>
           </div>
           <div class="stat-item">
             <div class="stat-icon">🤝</div>
@@ -124,11 +125,11 @@
           </div>
           <div class="stat-item">
             <div class="stat-icon">📍</div>
-            <div><div class="stat-val" data-countup="238">238</div><div class="stat-lbl">Cities &amp; regions</div></div>
+            <div><div class="stat-val" data-countup="212">212</div><div class="stat-lbl">Cities covered (238 active locations)</div></div>
           </div>
           <div class="stat-item">
             <div class="stat-icon">🛡</div>
-            <div><div class="stat-val">25/50/25</div><div class="stat-lbl">Milestone payment model</div></div>
+            <div><div class="stat-val">25/50/25</div><div class="stat-lbl">Milestone model (test mode)</div></div>
           </div>
         </div>
       </div>
@@ -244,7 +245,7 @@
               <button id="runBtn" type="button" class="btn btn-cta" style="width:100%;">Generate 2D Plan &amp; Budget →</button>
 
               <div class="disclosure-note">
-                <strong>Honest disclosure:</strong> Sandbox does <strong>not</strong> store your email/phone. Production Firestore holds <strong>31,041 venues / 9,257 partners</strong>. Payments run in <strong>test mode</strong>.
+                <strong>Honest disclosure:</strong> Sandbox does <strong>not</strong> store your email/phone. Live Firestore holds <strong>32,292 active venues / 9,257 active production partners</strong> across <strong>212 cities (238 active locations)</strong>. Payments run in <strong>test mode</strong> - no real charges.
               </div>
             </div>
 
@@ -301,7 +302,7 @@
             <div>
               <div class="pillar-icon green">🏛</div>
               <h3>Venues &amp; partners in one place</h3>
-              <p>Search 31,041 venues and 9,257 listed production partners across 238 cities — catering, decor, sound, lighting, stage, and photo/film.</p>
+              <p>Search 32,292 active venues and 9,257 listed production partners across 212 cities (238 active locations) - catering, decor, sound, lighting, stage, and photo/film.</p>
             </div>
             <div class="pillar-tags">
               <span class="soft-chip">Live Firestore catalog</span>
@@ -313,7 +314,7 @@
             <div>
               <div class="pillar-icon">🔒</div>
               <h3>Pay by clear milestones</h3>
-              <p>Structured 25% booking, 50% production, and 25% event-day release steps — instead of paying lump-sum cash advances upfront over chat.</p>
+              <p>Structured 25% booking, 50% production, and 25% event-day release steps — test mode only during judging, no real money moves.</p>
             </div>
             <div class="pillar-tags">
               <span class="soft-chip">25 / 50 / 25 model</span>
@@ -325,7 +326,7 @@
             <div>
               <div class="pillar-icon green">✓</div>
               <h3>Safety checks &amp; human control</h3>
-              <p>Layout, capacity, and power checks flag issues as a planning aid. A real LangGraph <code>interrupt()</code> pauses the agent until a human clicks Approve.</p>
+              <p>Layout, capacity, and power checks flag issues as a planning aid — not a replacement for licensed engineers. A real LangGraph <code>interrupt()</code> pauses the agent until a human clicks Approve.</p>
             </div>
             <div class="pillar-tags">
               <span class="soft-chip">Planning aid checks</span>
@@ -399,7 +400,7 @@
             </div>
 
             <div id="escrowCallout" class="escrow-callout"></div>
-            <p style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:14px;">Note: Escrow checkout operates in test mode during competition judging.</p>
+            <p style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:14px;">Note: 25/50/25 escrow checkout operates in test mode during competition judging — no real money moves.</p>
           </div>
         </div>
       </div>
@@ -488,7 +489,7 @@
               <div class="kpi-track"><div class="kpi-fill green" style="width:100%;"></div></div>
             </div>
             <div class="kpi-tile">
-              <div class="kpi-top"><span class="kpi-val">40,298</span><span class="micro-tag soft">Live DB</span></div>
+              <div class="kpi-top"><span class="kpi-val">41,549</span><span class="micro-tag soft">Live DB</span></div>
               <div class="kpi-lbl">Venues &amp; partners indexed</div>
               <div class="kpi-track"><div class="kpi-fill" style="width:100%;"></div></div>
             </div>
@@ -542,11 +543,11 @@
               </div>
               <div class="bvp-list">
                 <div class="bvp-item">
-                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Sandbox Uses Sample Data</div><div class="bvp-sub">Zero-login demo avoids auth walls; real DB holds 40K+ listings</div></div></div>
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Sandbox Uses Sample Data</div><div class="bvp-sub">Zero-login demo uses sample data; live Firestore holds 41,549 active listings across 32,292 venues, 9,257 partners and 212 cities (238 active locations)</div></div></div>
                   <span class="micro-tag warn">Sample</span>
                 </div>
                 <div class="bvp-item">
-                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Payments &amp; Escrow Milestones</div><div class="bvp-sub">Checkout runs strictly in test mode during competition judging</div></div></div>
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Payments &amp; Escrow Milestones (25/50/25)</div><div class="bvp-sub">25/50/25 milestone flow runs strictly in test mode during competition judging — no real charges</div></div></div>
                   <span class="micro-tag warn">Test mode</span>
                 </div>
                 <div class="bvp-item">
@@ -557,9 +558,13 @@
                   <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Catalog Category Cleanup</div><div class="bvp-sub">Minor duplicate category labels queued for deduplication</div></div></div>
                   <span class="micro-tag soft">Queued</span>
                 </div>
-                <div class="bvp-item">
-                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Dubai / UAE Localization</div><div class="bvp-sub">AED/VAT invoicing, Arabic intake &amp; licensed UAE PSP</div></div></div>
-                  <span class="micro-tag soft">Phase 2</span>
+                                <div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Zero Fake Traction</div><div class="bvp-sub">Pilot/model pricing only — $0 revenue collected to date, 0 active paying users and no customer testimonials claimed</div></div></div>
+                  <span class="micro-tag warn">Disclosed</span>
+                </div>
+<div class="bvp-item">
+                  <div class="bvp-left"><span class="bvp-dot amber"></span><div><div class="bvp-title">Dubai / UAE Localization</div><div class="bvp-sub">AED/VAT invoicing, Arabic intake &amp; licensed UAE PSP — planned post-pilot</div></div></div>
+                  <span class="micro-tag soft">Planned post-pilot</span>
                 </div>
               </div>
             </div>

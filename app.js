@@ -520,6 +520,7 @@ function renderResult(resp, showStepsCount = 99) {
         <div style="font-size:10.5px;font-weight:800;color:var(--accent-dark);text-transform:uppercase;letter-spacing:0.08em;">${m.pct}% · ${escapeHtml(m.label)}</div>
         <div style="font-family:'Sora',sans-serif;font-size:14.5px;font-weight:800;margin-top:2px;">${escapeHtml(fmtMoney(m.amountInr))}</div>
         <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(m.note)}</div>
+        <div style="font-size:9px;font-weight:800;color:#92400E;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">Test mode · no real charge</div>
       </div>
     `).join('');
 
@@ -534,9 +535,10 @@ function renderResult(resp, showStepsCount = 99) {
           <div class="lbl">Suggested venue (sample)</div>
           <div class="val">${escapeHtml(p.selectedVenue.name)}</div>
           <div class="sub">${escapeHtml(p.selectedVenue.spaceType)} · Listed cap ${p.selectedVenue.capacityPax} · ${p.selectedVenue.powerKw} kW · ${p.selectedVenue.exits} exits</div>
+          <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">Listing details are shared by venues and partners - confirm availability, pricing, documents and terms before paying any advance.</div>
         </div>
         <div class="info-tile">
-          <div class="lbl">Layout &amp; load check (planning aid)</div>
+          <div class="lbl">Layout &amp; load check (planning aid only — not a replacement for licensed engineers)</div>
           <div class="val ${p.oversight.canPresentApproval ? 'status-ok' : 'status-warn'}">${p.oversight.canPresentApproval ? 'No flags raised' : 'Review needed'}</div>
           <div class="sub">Power: ${p.engineering.totalPowerKw}/${p.engineering.venuePowerKw} kW · Capacity: ${p.engineering.capacityOk ? 'Fits' : 'Exceeded'}</div>
         </div>
@@ -585,7 +587,7 @@ function renderResult(resp, showStepsCount = 99) {
 
       <p style="font-size:11.5px;color:var(--text-muted);margin-top:12px;">
         ${p.vendorCityIsRegional ? `Partner note: sample partners shown from nearby hub (${escapeHtml(p.vendorCity)}). ` : ''}
-        Sample demo data only — confirm real availability, pricing, and safety requirements before paying any advance.
+        Sample demo data only — listing details are shared by venues and partners; confirm real availability, pricing, documents and terms before paying any advance. Planning aid only — not a replacement for licensed engineers.
       </p>
     `;
   }
@@ -901,9 +903,9 @@ function renderEscrowCallout(idx) {
 const RUBRIC_ITEMS = [
   { key: 'value', pct: 20, color: '#D4AF37', title: 'Real Value & Problem', short: '15 chats → 1 plan', detail: 'Solves fragmented sourcing for India & Dubai weddings, summits & concerts, backed by real on-ground event ops.', cta: 'See live experience', href: '#expTrack' },
   { key: 'tech', pct: 20, color: '#34D399', title: 'Technical Execution', short: '15-node LangGraph + 262 tests', detail: 'Parallel Send[] search, durable Firestore checkpointer, OpenRouter → Gemini fallback & 20/20 passing Jest suites.', cta: 'Inspect LangGraph', href: '#details', tab: 'agent-card' },
-  { key: 'biz', pct: 20, color: '#B8860B', title: 'Business Viability', short: '$0.015–$0.15 / plan · UAE path', detail: 'Three pilot revenue engines ($0 claimed today) with India → Dubai/UAE 12-month rollout.', cta: 'View Business Canvas', href: '#details', tab: 'biz-canvas' },
+  { key: 'biz', pct: 20, color: '#B8860B', title: 'Business Viability', short: '$0.015–$0.15 / plan · UAE path', detail: 'Pilot/model pricing only — $0 revenue collected to date, 0 active paying users and no customer testimonials claimed. Three pilot revenue engines with India → Dubai/UAE 12-month rollout.', cta: 'View Business Canvas', href: '#details', tab: 'biz-canvas' },
   { key: 'safety', pct: 15, color: '#10B981', title: 'Trust & Human Safety', short: 'interrupt() + safety hold', detail: 'Nothing sends or books before human approval; role auth, IDOR guards & transparent sandbox disclosures.', cta: 'Test safety hold', href: '#demo' },
-  { key: 'innov', pct: 15, color: '#996515', title: 'Innovation & Edge', short: 'Live DB + 3D Studio + /mcp', detail: 'Combines 40K+ real listings, deterministic re-planning, 3D walkthroughs & an open MCP server.', cta: 'Open 3D Studio ↗', href: 'https://eventalogy.com/studio/3d', ext: true },
+  { key: 'innov', pct: 15, color: '#996515', title: 'Innovation & Edge', short: 'Live DB + 3D Studio + /mcp', detail: 'Combines 41,549 active real listings, deterministic re-planning, 3D walkthroughs & an open MCP server.', cta: 'Open 3D Studio ↗', href: 'https://eventalogy.com/studio/3d', ext: true },
   { key: 'pitch', pct: 10, color: '#FDE68A', title: 'Pitch & Communication', short: 'Zero-login sandbox + 14 slides', detail: 'Simple Judge View, Technical Trace & public 14-slide Canva pitch deck.', cta: 'Open Pitch Deck ↗', href: 'https://www.canva.com/d/Tt8aBx0_CgeE_GR', ext: true },
 ];
 
@@ -1044,7 +1046,7 @@ const AGENT_CARD = [
   { num: '02', cat: 'Trigger', icon: 'bolt', big: 'Chat, WhatsApp or MCP', sub: 'Starts from one brief or mid-run edit.', chips: ['AI Studio', 'WhatsApp', '/mcp'] },
   { num: '03', cat: 'Shape', icon: 'nodes', big: '15-Node Graph', sub: '1 orchestrator + 14 specialists with parallel Send[].', chips: ['LangGraph', 'Firestore State'], dark: true },
   { num: '04', cat: 'Tools', icon: 'cpu', big: 'Multi-Model + OpenCV + MCP', sub: 'OpenRouter (gpt-4o-mini) with Gemini fallback.', chips: ['OpenRouter', 'Gemini', 'Firebase', 'OpenCV', 'Razorpay Test', 'MCP SDK'], span: true },
-  { num: '05', cat: 'Data', icon: 'db', big: '40,298 Live Listings', sub: '31,041 venues · 9,257 partners · 238 cities.', chips: ['Sample in sandbox'] },
+  { num: '05', cat: 'Data', icon: 'db', big: '41,549 Live Listings', sub: '32,292 venues · 9,257 partners · 212 cities.', chips: ['Sample in sandbox'] },
   { num: '06', cat: 'Safety', icon: 'hand', big: 'Human Sign-Off First', sub: 'Nothing sends or books without explicit approval.', chips: ['interrupt()', 'Safety Hold'] },
   { num: '07', cat: 'Fallback', icon: 'refresh', big: 'Fail-Safe Recovery', sub: 'Auto-switches provider on 429/5xx; rejects bad webhooks.', chips: ['Gemini Retry', 'HTTP 400'] },
   { num: '08', cat: 'Security', icon: 'lock', big: 'Zero-Trust Access', sub: 'Role claims, separated Partner app & IDOR guards.', chips: ['Auth', 'IDOR', 'Audit Logs'] },
@@ -1099,7 +1101,7 @@ document.getElementById('bizCanvasGrid').innerHTML = `
       <div class="bmc-kicker"><span>Opportunity</span><span>02</span></div>
       <div class="bmc-big">India ↔ Dubai events</div>
       <p>Massive fragmented MICE, concert &amp; destination-wedding spend.</p>
-      <div class="bmc-chips"><span class="bmc-chip">31,041 venues</span><span class="bmc-chip">238 cities</span></div>
+      <div class="bmc-chips"><span class="bmc-chip">32,292 venues</span><span class="bmc-chip">212 cities</span></div>
     </div>
     <div class="bmc-cell ink-cell">
       <div class="bmc-kicker"><span>Solution</span><span>03</span></div>
@@ -1168,7 +1170,7 @@ document.getElementById('bizCanvasGrid').innerHTML = `
     </div>
     <div class="bmc-cell ink-cell">
       <div class="bmc-kicker"><span>Revenue Model</span><span>10</span></div>
-      <div class="bmc-big">3 engines · $0 claimed</div>
+      <div class="bmc-big">3 pilot engines · $0 revenue</div>
       <div class="cost-chart-wrap">
         <div style="font-size:10px;color:rgba(255,255,255,0.6);margin-bottom:4px;">Est. Cost / Plan: <strong style="color:#FDE68A;">$0.015 – $0.15</strong></div>
         <div class="mini-cost-bar">
@@ -1182,6 +1184,7 @@ document.getElementById('bizCanvasGrid').innerHTML = `
           <span><i class="cost-dot" style="background:#996515;"></i>Infra</span>
         </div>
       </div>
+      <p style="font-size:10.5px;color:rgba(255,255,255,0.72);margin:8px 0 4px;">Pilot/model pricing only — $0 revenue to date, 0 active paying users, no customer testimonials claimed. $0.015–$0.15 is modeled cost per plan, not revenue.</p>
       <div class="bmc-chips">
         <span class="bmc-chip">Booking fee</span>
         <span class="bmc-chip">Pro SaaS</span>
@@ -1210,11 +1213,12 @@ document.getElementById('bizCanvasGrid').innerHTML = `
 `;
 
 const FAQS = [
-  ['Is this sandbox using live AI or sample data?', 'By default it runs a clearly labelled Demo Sandbox over curated sample data so judges get instant, zero-login results. Adding OPENROUTER_API_KEY or GEMINI_API_KEY in Vercel switches summaries to live LLM calls automatically. Production Firestore holds 31,041 venues and 9,257 partners.'],
+  ['Is this sandbox using live AI or sample data?', 'By default it runs a clearly labelled Demo Sandbox over curated sample data so judges get instant, zero-login results. Adding OPENROUTER_API_KEY or GEMINI_API_KEY in Vercel switches summaries to live LLM calls automatically. Live Firestore holds 32,292 active venues, 9,257 active production partners across 212 cities (238 active locations).'],
   ['What makes Eventalogy different from ChatGPT or a directory?', 'A directory only lists phone numbers; a chatbot writes text with no real workflow state. Eventalogy coordinates 15 specialized LangGraph steps, computes budgets in code, re-plans downstream when you change guests or city, and pauses at a human approval gate before anything is sent.'],
   ['Can I export or download the 2D drawings or 3D layout?', 'No — 2D designs and 3D layouts are view-only and not exportable to protect IP and partner quotes. To share with stakeholders or guests, use the generated public 3D Preview link (Walkthrough, Experience Zones & Event-Day Simulation).'],
-  ['How are payments handled during judging?', 'Payments and 25/50/25 milestone releases run strictly in test/escrow-boundary mode for competition judging. No real money moves when you click Approve here.'],
-  ['Are the safety & layout checks a substitute for licensed engineers?', 'No — they are a planning aid that flags capacity, egress, and power thresholds early so teams catch surprises before booking. Always confirm final safety requirements with licensed professionals and the venue.'],
+  ['How are payments handled during judging?', 'Payments and the 25/50/25 milestone releases run strictly in test mode across #demo, the Escrow Curve, Built vs. Planned and this FAQ. No real money moves during judging.'],
+  ['Are you claiming revenue, active users or testimonials?', 'No. We explicitly disclose zero fake traction: pilot/model pricing only with $0 revenue collected to date, 0 active paying users and no customer testimonials claimed. The $0.015-$0.15 per-plan figure is a modeled infrastructure cost estimate, not revenue.'],
+  ['Are the safety & layout checks a substitute for licensed engineers?', 'No — they are a planning aid only and not a replacement for licensed engineers. They flag capacity, egress, and power thresholds early so teams catch surprises before booking. Always confirm final safety requirements with licensed professionals and the venue.'],
   ['Where are the 3D Event Studio and Partner app?', 'The 3D Event Studio is live at eventalogy.com/studio/3d and the Web Studio at eventalogy.com/studio/index.html. The Partner Portal runs separately with dedicated partner auth so client and vendor accounts never mix.'],
 ];
 

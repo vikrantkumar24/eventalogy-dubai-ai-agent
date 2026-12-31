@@ -1,5 +1,5 @@
 // Curated sample inventory mirroring Eventalogy's production Firestore `user-data` schema.
-// Production Firestore holds 31,041 venues / 9,257 vendors / 238 locations.
+// Production Firestore holds 32,292 venues / 9,257 vendors / 212 cities (238 active locations).
 // Clearly disclosed as sample demo inventory for zero-login competition judging.
 // Note: Listing details are illustrative; no listing is claimed as pre-verified (aligned with eventalogy.com copy).
 

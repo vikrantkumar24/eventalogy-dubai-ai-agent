@@ -28,7 +28,7 @@
 - **Who We Serve:**
   - **Demand:** Corporate event teams, agencies, concert producers & luxury hosts/families.
   - **Supply:** Venues, AV/lighting/LED crews, caterers, decorators & production houses.
-- **Live Inventory Proof (Dec 2026):** **`31,041` venues · `9,257` vendors · `238` locations** indexed in live Firestore `user-data`.
+- **Live Inventory Proof (Dec 2026):** **`32,292` venues · `9,257` vendors · `238` locations** indexed in live Firestore `user-data`.
 - *(Add exact cited TAM/SAM/SOM dollar figures before submitting!)*
 
 ### **Slide 4 — LIVE 2-MINUTE DEMO VIDEO** *(MANDATORY EMBED!)*
@@ -80,7 +80,7 @@
 - **2×2 Matrix / Feature Table:**
   | Capability | Directories | Generic AI | Legacy Enterprise | **Eventalogy** |
   |---|---|---|---|---|
-  | Live venue/vendor inventory | ✅ | ❌ | Partial | **✅ (40K+ indexed)** |
+  | Live venue/vendor inventory | ✅ | ❌ | Partial | **✅ (41.5K+ indexed)** |
   | Multi-agent dependency re-planning | ❌ | ❌ | ❌ | **✅ (LangGraph)** |
   | 3D layout + engineering checks | ❌ | ❌ | ❌ | **✅ (Web Studio)** |
   | Human `interrupt()` approval + Escrow | ❌ | ❌ | Partial | **✅** |
